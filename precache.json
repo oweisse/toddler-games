@@ -1,6 +1,6 @@
 {
- "version": "2026-12-17-f1db534",
- "bytes": 2138064,
+ "version": "2026-12-17-ef8aa37",
+ "bytes": 2152232,
  "files": [
   "index.html",
   "manifest.webmanifest",
@@ -200,13 +200,24 @@
   "assets/svg/animals/cow.svg",
   "assets/svg/animals/dog.svg",
   "assets/svg/animals/duck.svg",
+  "assets/svg/animals/elephant.svg",
+  "assets/svg/animals/frog.svg",
+  "assets/svg/animals/horse.svg",
+  "assets/svg/animals/lion.svg",
+  "assets/svg/animals/monkey.svg",
+  "assets/svg/animals/owl.svg",
+  "assets/svg/animals/parrot.svg",
   "assets/svg/animals/pig.svg",
+  "assets/svg/animals/rooster.svg",
   "assets/svg/animals/sheep.svg",
+  "assets/svg/animals/snake.svg",
   "assets/svg/ui/momo.svg",
   "assets/svg/ui/parachute.svg",
   "assets/svg/vehicles/airplane.svg",
   "assets/svg/vehicles/car.svg",
+  "assets/svg/vehicles/digger.svg",
   "assets/svg/vehicles/firetruck.svg",
+  "assets/svg/vehicles/tractor.svg",
   "assets/svg/vehicles/train.svg"
  ]
 }

@@ -19,11 +19,23 @@ export const CATALOG = {
   duck: animal('duck', 'farm'),
   dog: animal('dog', 'farm'),
   cat: animal('cat', 'farm'),
+  horse: animal('horse', 'farm'),
+  rooster: animal('rooster', 'farm'),
+
+  lion: animal('lion', 'zoo'),
+  elephant: animal('elephant', 'zoo'),
+  monkey: animal('monkey', 'zoo'),
+  snake: animal('snake', 'zoo'),
+  frog: animal('frog', 'zoo'),
+  owl: animal('owl', 'zoo'),
+  parrot: animal('parrot', 'zoo'),
 
   car: vehicle('car'),
   train: vehicle('train'),
   firetruck: vehicle('firetruck'),
   airplane: vehicle('airplane'),
+  digger: vehicle('digger'),
+  tractor: vehicle('tractor'),
 };
 
 export const idsOfKind = (...kinds) => Object.keys(CATALOG).filter((id) => kinds.includes(CATALOG[id].kind));

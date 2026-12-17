@@ -17,7 +17,8 @@ const GAME_LIST = [pop];                       // menu order; fixed so the child
 const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
 const q = new URLSearchParams(location.search);
 const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);
-const offline = initOffline({ force: q.get('sw') === '1' });
+let started = false;   // false while Momo's start screen is showing
+const offline = initOffline({ force: q.get('sw') === '1', canRestart: () => !started });
 const opts = { debug: q.get('debug') === '1', seed: num('seed'), level: num('level'), speed: num('speed') || 1, game: q.get('game') };
 
 const $ = (id) => document.getElementById(id);
@@ -136,6 +137,7 @@ function showStart() {
   gameEl.appendChild(el);
   const off = ctx.pointers.on('down', (p) => {
     off();
+    started = true;
     audio.unlock();
     ctx.sfx.boing();
     ctx.particles.burst(p.x, p.y, { kind: 'sparkle', count: 20, colors: ['#fff', '#ffd23f', '#ff7fb0'], speed: 420, size: 30 });

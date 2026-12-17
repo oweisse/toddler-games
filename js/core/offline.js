@@ -1,11 +1,29 @@
 // Registers the service worker and reports whether the offline copy is complete.
 const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-export function initOffline({ force = false } = {}) {
+export function initOffline({ force = false, canRestart = () => false } = {}) {
   // On the Mac the saved copy would hide code edits, so it is off unless ?sw=1.
   const enabled = 'serviceWorker' in navigator && (!isLocal || force);
   let reg = null;
-  if (enabled) navigator.serviceWorker.register('sw.js').then((r) => { reg = r; }).catch(() => {});
+  if (enabled) {
+    // A newer version that finished downloading takes over right away, as long
+    // as nobody is mid-game: the page restarts itself once, on the start screen.
+    const hadController = !!navigator.serviceWorker.controller;
+    let restarted = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !restarted && canRestart()) { restarted = true; location.reload(); }
+    });
+    const apply = (worker) => { if (worker && hadController && canRestart()) worker.postMessage('skipWaiting'); };
+    navigator.serviceWorker.register('sw.js').then((r) => {
+      reg = r;
+      apply(r.waiting);
+      r.addEventListener('updatefound', () => {
+        const w = r.installing;
+        w?.addEventListener('statechange', () => { if (w.state === 'installed') apply(w); });
+      });
+      r.update().catch(() => {});
+    }).catch(() => {});
+  }
 
   async function status() {
     if (!enabled) return { state: 'off', text: 'Not saved for offline (running straight from the Mac).' };
