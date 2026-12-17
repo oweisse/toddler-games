@@ -237,7 +237,7 @@ export default {
     this.star.classList.toggle('bd-on', i >= 0);
     if (i < 0) return;
     const b = BARS[i];
-    this.star.style.transform = `translate(${b.x + b.w / 2 - 45}px, ${b.y - 100}px)`;
+    this.star.style.transform = `translate(${b.x + b.w / 2 - 45}px, ${b.y + 62}px)`;
     this.pop(this.star.firstElementChild);
   },
 

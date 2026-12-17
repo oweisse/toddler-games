@@ -160,4 +160,10 @@ export const LINES = {
   'wash.rinse': { en: "Now water!", he: 'עכשיו מים!' },
   'wash.dry': { en: "Now we dry!", he: 'עכשיו מייבשים!' },
   'wash.clean': { en: "All clean!", he: 'הכול נקי!' },
+
+  // Animal Band
+  'hub.band': { en: 'Animal band!', he: 'להקת החיות!', ipaHe: 'lahakˈat haχajˈot!' },
+  'band.song': { en: "Let's play a song!", he: 'בואו ננגן שיר!', ipaHe: 'bˈoʔu nenaɡˈen ʃˈiʁ!' },
+  'band.freeze': { en: 'Freeze!', he: 'קופאים!', ipaHe: 'kofʔˈim!' },
+  'band.dance': { en: 'Dance!', he: 'רוקדים!', ipaHe: 'ʁokdˈim!' },
 };

@@ -17,9 +17,10 @@ import peekaboo from './games/peekaboo/index.js';
 import paint from './games/paint/index.js';
 import puzzles from './games/puzzles/index.js';
 import wheels from './games/wheels/index.js';
+import band from './games/band/index.js';
 import feed from './games/feed/index.js';
 
-const GAME_LIST = [pop, sounds, peekaboo, feed, paint, wheels, puzzles];                       // menu order; fixed so the child learns it
+const GAME_LIST = [pop, sounds, peekaboo, feed, paint, band, wheels, puzzles];                       // menu order; fixed so the child learns it
 const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
 const q = new URLSearchParams(location.search);
 const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);
