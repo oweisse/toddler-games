@@ -122,6 +122,10 @@ function openParent() {
   });
 }
 const gate = createParentGate(ctx.pointers, uiEl, openParent);
+// With a keyboard attached, Shift+P opens the same screen (no debug mode needed).
+window.addEventListener('keydown', (e) => {
+  if (e.shiftKey && e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openParent(); }
+});
 
 // --- Start screen: wake up Momo. This first touch also unlocks sound. ---
 function showStart() {
@@ -171,7 +175,7 @@ if (opts.debug) {
   hud = debugEl.querySelector('.hud');
   window.addEventListener('keydown', (e) => {
     if (e.key === 'l' || e.key === 'L') settings.lang = settings.lang === 'en' ? 'he' : 'en';
-    if (e.key === 'p' || e.key === 'P') openParent();
+    if (e.key === 'p') openParent();
     if (e.key === 'h' || e.key === 'H') startGame('hub');
     const n = Number(e.key);
     if (n >= 1 && n <= GAME_LIST.length) startGame(GAME_LIST[n - 1].id);

@@ -94,7 +94,7 @@ export function openParentScreen(uiEl, { settings, games, offline, onClose, onCh
   el.appendChild(close);
   const foot = document.createElement('div');
   foot.className = 'foot';
-  foot.textContent = `To open this screen: hold the top-right and bottom-left corners together for 3 seconds.`;
+  foot.textContent = `To open this screen: hold the top-right and bottom-left corners together for 3 seconds, or press Shift+P on a keyboard.`;
   el.appendChild(foot);
   uiEl.appendChild(el);
   return el;
