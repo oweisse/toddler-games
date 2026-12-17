@@ -1,0 +1,135 @@
+/* Animal Band. Every class and keyframe here starts with bd- or sits under .band. */
+.band { position: absolute; inset: 0; overflow: hidden; }
+.band .bd-bg { position: absolute; inset: 0; background:
+  radial-gradient(circle at 12% 30%, rgba(255,255,255,.5) 0 5px, transparent 6px), radial-gradient(circle at 30% 14%, rgba(255,255,255,.5) 0 4px, transparent 5px),
+  radial-gradient(circle at 68% 12%, rgba(255,255,255,.5) 0 5px, transparent 6px), radial-gradient(circle at 46% 34%, rgba(255,255,255,.4) 0 4px, transparent 5px),
+  radial-gradient(circle at 60% 40%, rgba(255,255,255,.4) 0 4px, transparent 5px),
+  linear-gradient(#6f5bd0, #a78bf0 58%); transition: filter .5s; }
+.band[data-pose="wild"] .bd-bg { filter: brightness(.72) saturate(1.2); }
+.band .bd-curtain { position: absolute; left: 0; right: 0; top: 0; height: 64px; background:
+  radial-gradient(circle at 50% 0, #d63c3c 0 40px, transparent 41px) 0 26px / 118px 60px repeat-x,
+  radial-gradient(circle at 50% 0, var(--ink) 0 46px, transparent 47px) 0 26px / 118px 60px repeat-x,
+  linear-gradient(#d63c3c 0 26px, transparent 26px); }
+.band .bd-floor { position: absolute; left: 0; right: 0; top: 452px; bottom: 0; border-top: 6px solid var(--ink); background:
+  repeating-linear-gradient(90deg, transparent 0 146px, rgba(59,42,32,.16) 146px 150px), linear-gradient(#e7b477, #cf9552); }
+.band .bd-spot { position: absolute; left: 380px; top: 96px; width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,246,200,.6) 0 45%, rgba(255,246,200,0) 70%); }
+
+/* disco lights: slow sweeping beams, only when the dancing goes wild */
+.band .bd-lights { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+.band[data-pose="wild"] .bd-lights { opacity: 1; }
+.band .bd-lights i { position: absolute; top: -30px; width: 300px; height: 560px; margin-left: -150px; transform-origin: 50% 0;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: bd-sweep 2.4s ease-in-out infinite alternate paused; }
+.band[data-pose="wild"] .bd-lights i { animation-play-state: running; }
+.band .bd-lights i:nth-child(1) { left: 180px; background: linear-gradient(rgba(255,210,63,.75), rgba(255,210,63,0)); }
+.band .bd-lights i:nth-child(2) { left: 450px; background: linear-gradient(rgba(255,127,176,.75), rgba(255,127,176,0)); animation-delay: -1.2s; }
+.band .bd-lights i:nth-child(3) { left: 730px; background: linear-gradient(rgba(92,225,230,.75), rgba(92,225,230,0)); animation-delay: -.6s; }
+.band .bd-lights i:nth-child(4) { left: 1000px; background: linear-gradient(rgba(140,255,150,.75), rgba(140,255,150,0)); animation-delay: -1.8s; }
+@keyframes bd-sweep { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+
+/* players and instruments */
+.band .bd-who, .band .bd-thing { position: absolute; will-change: transform; }
+.band .bd-who { transform-origin: 50% 90%; animation: bd-idle 2.4s ease-in-out infinite alternate; }
+.band .bd-who-cat { animation-delay: -.8s; } .band .bd-who-frog { animation-delay: -1.5s; } .band .bd-who-duck { animation-delay: -.4s; }
+.band .bd-who img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.band .bd-who img.bd-flip { transform: scaleX(-1); }
+.band .bd-thing svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.band .bd-thing-trumpet { rotate: 10deg; }
+@keyframes bd-idle { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+/* freeze: a finger to the lips */
+.band .bd-shh { position: absolute; width: 17px; height: 46px; margin: -30px 0 0 -8px; border-radius: 9px; background: #f2cfa5;
+  border: 4px solid var(--ink); opacity: 0; transform: translateY(26px); transition: opacity .15s, transform .2s; }
+.band.bd-frozen .bd-shh { opacity: 1; transform: none; }
+.band.bd-frozen .bd-who { animation-play-state: paused; }
+.band.bd-frozen .bd-thing, .band.bd-frozen .bd-bar { filter: saturate(.55) brightness(.92); }
+
+/* xylophone */
+.band .bd-bar { position: absolute; border: 6px solid var(--ink); border-radius: 28px; box-shadow: 0 9px 0 rgba(59,42,32,.28);
+  transform-origin: 50% 100%; will-change: transform; background-image:
+  radial-gradient(circle at 50% 36px, #fff6e3 0 8px, #3b2a20 8.5px 12px, transparent 12.5px),
+  radial-gradient(circle at 50% calc(100% - 36px), #fff6e3 0 8px, #3b2a20 8.5px 12px, transparent 12.5px),
+  linear-gradient(90deg, rgba(255,255,255,.38) 0 16px, transparent 16px); }
+.band .bd-bar.bd-lit { z-index: 2; box-shadow: 0 0 0 9px #fff, 0 0 46px 20px rgba(255,255,255,.95); animation: bd-lit .9s ease-in-out infinite; }
+@keyframes bd-lit { 0%,100% { transform: scale(1); filter: brightness(1.15); } 50% { transform: scale(1.05, 1.03); filter: brightness(1.4); } }
+.band .bd-star { position: absolute; left: 0; top: 0; width: 90px; height: 90px; opacity: 0; z-index: 3; transition: transform .25s cubic-bezier(.3,1.5,.6,1), opacity .15s; pointer-events: none; }
+.band .bd-star.bd-on { opacity: 1; }
+.band .bd-star svg { width: 100%; height: 100%; animation: bd-starbob .9s ease-in-out infinite; }
+@keyframes bd-starbob { 0%,100% { translate: 0 0; } 50% { translate: 0 14px; } }
+
+/* song button */
+.band .bd-song { position: absolute; filter: drop-shadow(0 8px 0 rgba(59,42,32,.25)); }
+.band .bd-song svg { width: 100%; height: 100%; overflow: visible; animation: bd-songbob 2.4s ease-in-out infinite; }
+.band.bd-songmode .bd-song .bd-disc { fill: #ffd23f; }
+.band.bd-songmode .bd-song svg { animation-duration: 1.2s; }
+@keyframes bd-songbob { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) scale(1.04); } }
+
+/* the dancer */
+.band .bd-dancer { position: absolute; will-change: transform; }
+.band .bd-hop { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.band .bd-bear { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 96%; }
+.band .bd-shadow { position: absolute; left: 40px; right: 40px; bottom: -4px; height: 22px; border-radius: 50%; background: rgba(59,42,32,.2); }
+.band .bd-armL { transform-origin: 74px 160px; } .band .bd-armR { transform-origin: 166px 160px; }
+.band .bd-legL { transform-origin: 98px 228px; } .band .bd-legR { transform-origin: 142px 228px; }
+.band .bd-head { transform-origin: 120px 138px; }
+.band .bd-arm, .band .bd-leg, .band .bd-head { transition: transform .25s; }
+.band .bd-ooh { display: none; }
+.band .bd-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: bd-blink 4.3s infinite; }
+@keyframes bd-blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+/* sway: nothing is being played */
+.band[data-pose="sway"] .bd-bear { animation: bd-sway 2.4s ease-in-out infinite alternate; }
+.band[data-pose="sway"] .bd-head { animation: bd-nod 2.4s ease-in-out infinite alternate; }
+@keyframes bd-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes bd-nod { from { transform: rotate(2deg); } to { transform: rotate(-2deg); } }
+
+/* step: side to side, one step a beat */
+.band[data-pose="step"] .bd-bear { animation: bd-step .6s ease-in-out infinite alternate; }
+.band[data-pose="step"] .bd-armL { animation: bd-swingL .6s ease-in-out infinite alternate; }
+.band[data-pose="step"] .bd-armR { animation: bd-swingR .6s ease-in-out infinite alternate; }
+.band[data-pose="step"] .bd-legL { animation: bd-liftL .6s ease-in-out infinite alternate; }
+.band[data-pose="step"] .bd-legR { animation: bd-liftR .6s ease-in-out infinite alternate; }
+@keyframes bd-step { from { transform: translateX(-30px) rotate(-6deg); } to { transform: translateX(30px) rotate(6deg); } }
+@keyframes bd-swingL { from { transform: rotate(50deg); } to { transform: rotate(-8deg); } }
+@keyframes bd-swingR { from { transform: rotate(8deg); } to { transform: rotate(-50deg); } }
+@keyframes bd-liftL { from { transform: rotate(22deg); } 50%, to { transform: rotate(0deg); } }
+@keyframes bd-liftR { from, 50% { transform: rotate(0deg); } to { transform: rotate(-22deg); } }
+
+/* jump: a hop a beat with a spin every fourth, arms in the air */
+.band[data-pose="jump"] .bd-hop { animation: bd-hop .6s infinite; }
+.band[data-pose="jump"] .bd-bear { animation: bd-spin 2.4s ease-in-out infinite; }
+.band[data-pose="jump"] .bd-armL { animation: bd-waveL .6s ease-in-out infinite alternate; }
+.band[data-pose="jump"] .bd-armR { animation: bd-waveR .6s ease-in-out infinite alternate; }
+@keyframes bd-hop { 0%,100% { transform: translateY(0) scale(1.08,.9); animation-timing-function: ease-out; } 45% { transform: translateY(-64px) scale(.95,1.07); animation-timing-function: ease-in; } }
+@keyframes bd-spin { 0%,72% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+@keyframes bd-waveL { from { transform: rotate(95deg); } to { transform: rotate(140deg); } }
+@keyframes bd-waveR { from { transform: rotate(-140deg); } to { transform: rotate(-95deg); } }
+
+/* wild: faster hops, more spins, everything waving */
+.band[data-pose="wild"] .bd-hop { animation: bd-hop .45s infinite; }
+.band[data-pose="wild"] .bd-bear { animation: bd-wild 1.8s ease-in-out infinite; }
+.band[data-pose="wild"] .bd-armL { animation: bd-waveL .3s ease-in-out infinite alternate; }
+.band[data-pose="wild"] .bd-armR { animation: bd-waveR .3s ease-in-out infinite alternate; }
+.band[data-pose="wild"] .bd-legL { animation: bd-liftL .45s ease-in-out infinite alternate; }
+.band[data-pose="wild"] .bd-legR { animation: bd-liftR .45s ease-in-out infinite alternate; }
+.band[data-pose="wild"] .bd-head { animation: bd-nod .3s ease-in-out infinite alternate; }
+@keyframes bd-wild { 0% { transform: rotateY(0deg) rotate(-8deg); } 25% { transform: rotateY(0deg) rotate(8deg); } 50% { transform: rotateY(0deg) rotate(-8deg); } 100% { transform: rotateY(360deg) rotate(8deg); } }
+
+/* bow: thank you, thank you */
+.band[data-pose="bow"] .bd-bear { animation: bd-bow 1.8s ease-in-out both; }
+.band[data-pose="bow"] .bd-head { animation: bd-bowhead 1.8s ease-in-out both; }
+.band[data-pose="bow"] .bd-armL { transform: rotate(38deg); }
+.band[data-pose="bow"] .bd-armR { transform: rotate(-38deg); }
+@keyframes bd-bow { 0%,100% { transform: scale(1,1); } 30%,65% { transform: scale(1.05,.86); } }
+@keyframes bd-bowhead { 0%,100% { transform: translateY(0) scale(1); } 30%,65% { transform: translateY(52px) scale(1.04,.92); } }
+
+/* freeze: a silly statue */
+.band[data-pose="freeze"] .bd-bear { transform: rotate(-13deg) translateX(-10px); }
+.band[data-pose="freeze"] .bd-armL { transform: rotate(135deg); }
+.band[data-pose="freeze"] .bd-armR { transform: rotate(-48deg); }
+.band[data-pose="freeze"] .bd-legR { transform: rotate(-42deg); }
+.band[data-pose="freeze"] .bd-head { transform: rotate(12deg); }
+.band[data-pose="freeze"] .bd-smile { display: none; }
+.band[data-pose="freeze"] .bd-ooh { display: block; }
+.band[data-pose="freeze"] .bd-eye { animation: none; }
+
+.debug-on .band .bd-bar::after { content: ''; position: absolute; inset: -20px -11px -40px; border: 2px dashed rgba(255,0,0,.6); }

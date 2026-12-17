@@ -1,0 +1,83 @@
+/* Chunky Puzzles. Every selector starts with .puzzles, class names carry a pz- (or is-) prefix, keyframes are pz*. */
+.puzzles { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(170deg, #cfeeff, #e8f6ff 55%, #fff3d6); }
+.puzzles .pz-bg { position: absolute; inset: 0; background:
+  radial-gradient(circle at 12% 92%, rgba(255,255,255,.55) 0 80px, transparent 82px),
+  radial-gradient(circle at 70% 6%, rgba(255,255,255,.5) 0 60px, transparent 62px); }
+/* the tray on the right, where the pieces wait */
+.puzzles .pz-tray { position: absolute; left: 792px; top: 26px; width: 362px; height: 768px; box-sizing: border-box;
+  border-radius: 44px; background: #fff8e6; border: 6px solid #3b2a20; box-shadow: 0 10px 0 rgba(59,42,32,.2), inset 0 0 0 10px #ffe9b8; }
+
+/* ---- one board: the wooden box with its holes, and the pieces ---- */
+.puzzles .pz-set { position: absolute; inset: 0; will-change: transform; }
+.puzzles .pz-box, .puzzles .pz-holes, .puzzles .pz-pieces { position: absolute; inset: 0; }
+.puzzles .pz-wood { position: absolute; left: 26px; top: 26px; width: 748px; height: 768px; box-sizing: border-box;
+  border-radius: 44px; background: #f0c896; border: 6px solid #3b2a20; box-shadow: 0 10px 0 rgba(59,42,32,.25), inset 0 0 0 12px #e2b07a; }
+.puzzles .pz-set.is-in .pz-box { animation: pzBoardIn .6s cubic-bezier(.3, 1.25, .6, 1) backwards; }
+.puzzles .pz-set.is-in .pz-pic { animation: pzPopIn .4s cubic-bezier(.3, 1.6, .6, 1) backwards; animation-delay: calc(.42s + var(--pz-i) * .11s); }
+.puzzles .pz-set.is-out { animation: pzBoardOut .5s ease-in forwards; }
+@keyframes pzBoardIn { from { transform: translateY(-860px) rotate(-3deg); } to { transform: translateY(0) rotate(0); } }
+@keyframes pzBoardOut { from { transform: translateX(0) rotate(0); } to { transform: translateX(-1250px) rotate(-5deg); } }
+@keyframes pzPopIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* ---- holes: a dark copy of the piece, slightly sunken ---- */
+.puzzles .pz-hole { position: absolute; }
+.puzzles .pz-dark, .puzzles .pz-ghost { position: absolute; inset: 0; }
+.puzzles .pz-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.puzzles .pz-dark { opacity: .34; }
+.puzzles .pz-dark .pz-art { filter: brightness(0); }
+.puzzles .pz-hole .pz-dark { filter: drop-shadow(0 5px 0 rgba(255,255,255,.9)); }
+.puzzles .pz-ghost { opacity: .3; filter: grayscale(.35); }
+.puzzles .pz-type-shadow .pz-dark { opacity: .42; }
+.puzzles .pz-cut .pz-dark { background: #3b2a20; border-radius: 12px; }
+.puzzles .pz-cut .pz-ghost { opacity: .26; }
+.puzzles .pz-hole.is-filled .pz-ghost, .puzzles .pz-hole.is-filled .pz-ring { display: none; }
+.puzzles .pz-hole.is-boop .pz-dark { animation: pzBoop .45s ease-in-out; }
+@keyframes pzBoop { 0%, 100% { transform: scale(1); } 40% { transform: scale(.9); } 75% { transform: scale(1.04); } }
+/* help: the right hole lights up */
+.puzzles .pz-ring { position: absolute; inset: -18%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,210,63,.95), rgba(255,210,63,.7) 55%, rgba(255,210,63,0)); }
+.puzzles .pz-hole.is-glow .pz-ring { animation: pzGlow 1.05s ease-in-out 3; }
+.puzzles .pz-hole.is-pulse .pz-ring { animation: pzGlow 1.05s ease-in-out infinite; }
+.puzzles .pz-hole.is-pulse .pz-dark { animation: pzPulse 1.05s ease-in-out infinite; }
+@keyframes pzGlow { 0%, 100% { opacity: 0; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes pzPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+/* ---- pieces: the box is moved by the game every frame, the picture inside plays the effects ---- */
+.puzzles .pz-piece { position: absolute; left: 0; top: 0; will-change: transform; }
+.puzzles .pz-pic { position: absolute; inset: 0; transition: transform .12s ease-out; }
+.puzzles .pz-shade { position: absolute; left: 8%; top: 76%; width: 84%; height: 30%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(59,42,32,.4), rgba(59,42,32,0) 70%); opacity: 0; transition: opacity .12s, transform .12s; }
+.puzzles .pz-piece.is-held .pz-pic { transform: scale(1.12); }
+.puzzles .pz-piece.is-held .pz-shade { opacity: 1; transform: translateY(30px) scale(.9); }
+.puzzles .pz-piece.is-land .pz-pic { animation: pzLand .3s ease-out; }
+.puzzles .pz-piece.is-wobble .pz-pic { animation: pzWobble .4s ease-in-out 2; }
+.puzzles .pz-piece.is-wiggle .pz-pic { animation: pzWiggle .6s ease-in-out 2; }
+.puzzles .pz-piece.is-happy .pz-pic { animation: pzHappy .6s cubic-bezier(.3, 1.4, .6, 1); }
+@keyframes pzLand { 0% { transform: scale(1.16, .82); } 60% { transform: scale(.95, 1.07); } 100% { transform: scale(1, 1); } }
+@keyframes pzWobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes pzWiggle { 0%, 100% { transform: rotate(0) scale(1.08); } 25% { transform: rotate(-12deg) scale(1.14); } 75% { transform: rotate(12deg) scale(1.14); } }
+@keyframes pzHappy { 0% { transform: scale(1.2, .8); } 30% { transform: translateY(-34px) scale(.94, 1.1); } 60% { transform: translateY(0) scale(1.1, .9); } 100% { transform: scale(1, 1); } }
+
+/* a cut picture: each piece shows its part of the whole picture */
+.puzzles .pz-crop { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; }
+.puzzles .pz-crop::after { content: ''; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 5px #3b2a20; }
+.puzzles .pz-full { position: absolute; }
+.puzzles .pz-full .pz-sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.puzzles .pz-full .pz-art { left: 8%; top: 12%; width: 84%; height: 84%; }
+.puzzles .pz-hole .pz-crop::after { display: none; }
+
+/* ---- all placed: the board comes alive ---- */
+.puzzles .pz-set.is-party .pz-pic { animation-delay: calc(var(--pz-i) * -.23s); }
+.puzzles .pz-set.is-party .pz-is-animal .pz-pic { animation: pzWalk .9s ease-in-out infinite; animation-delay: calc(var(--pz-i) * -.23s); }
+.puzzles .pz-set.is-party .pz-is-vehicle .pz-pic { animation: pzDrive 1.5s linear infinite; animation-delay: calc(var(--pz-i) * -.4s); }
+.puzzles .pz-set.is-party .pz-is-shape .pz-pic { animation: pzDance .8s ease-in-out infinite; animation-delay: calc(var(--pz-i) * -.2s); }
+/* the parts of a cut picture move as one */
+.puzzles .pz-set.pz-cut.is-party .pz-pieces { animation: pzPicture .8s ease-in-out infinite; transform-origin: 400px 590px; }
+.puzzles .pz-set.pz-cut.is-party .pz-pic { animation: none; }
+.puzzles .pz-set.pz-cut.is-party .pz-crop::after { box-shadow: none; }
+@keyframes pzWalk { 0%, 100% { transform: translate(-22px, 0) rotate(-5deg); } 25% { transform: translate(0, -20px) rotate(0); }
+  50% { transform: translate(22px, 0) rotate(5deg); } 75% { transform: translate(0, -20px) rotate(0); } }
+@keyframes pzDrive { 0% { transform: translate(26px, 0) rotate(4deg); } 25% { transform: translate(0, 22px) rotate(0); }
+  50% { transform: translate(-26px, 0) rotate(-4deg); } 75% { transform: translate(0, -22px) rotate(0); } 100% { transform: translate(26px, 0) rotate(4deg); } }
+@keyframes pzDance { 0%, 100% { transform: translateY(0) scale(1.06, .94) rotate(-8deg); } 50% { transform: translateY(-30px) scale(.96, 1.05) rotate(8deg); } }
+@keyframes pzPicture { 0%, 100% { transform: translateY(0) scale(1.03, .97) rotate(-3deg); } 50% { transform: translateY(-34px) scale(.98, 1.03) rotate(3deg); } }

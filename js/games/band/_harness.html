@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="/">
+<link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/hub.css"><link rel="stylesheet" href="/js/games/band/game.css">
+</head><body><div id="wrap"><div id="stage"><div id="game"></div><canvas id="fx"></canvas><div id="ui"></div><div id="debug"></div></div></div>
+<script type="module">
+import { initStage } from '/js/core/stage.js';
+import { createPointers } from '/js/core/pointers.js';
+import { createParticles } from '/js/core/particles.js';
+import { createAudio } from '/js/core/audio.js';
+import { createSfx } from '/js/core/sfx.js';
+import { createArt } from '/js/core/art.js';
+import { makeRng } from '/js/core/rng.js';
+import band from '/js/games/band/index.js';
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+initStage($('stage'));
+const audio = createAudio();
+const ctx = { opts: { level: q.has('level') ? Number(q.get('level')) : undefined, speed: 1 }, settings: { difficulty: {} }, audio, rng: makeRng(1),
+  pointers: createPointers($('stage')), particles: createParticles($('fx')), sfx: createSfx(audio), art: createArt(),
+  voice: { say: async (id) => { (window.said ||= []).push(id); return false; }, preload: async () => {} } };
+for (const t of ['pointerdown', 'keydown']) window.addEventListener(t, () => audio.unlock(), { capture: true });
+window.onerror = (m) => { (window.errs ||= []).push(String(m)); };
+await band.mount($('game'), ctx);
+window.band = band; window.ctx = ctx;
+let last = performance.now();
+(function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; ctx.pointers.update(now); band.update(dt); ctx.particles.update(dt); requestAnimationFrame(frame); })(last);
+</script></body></html>

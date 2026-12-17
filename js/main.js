@@ -15,9 +15,11 @@ import pop from './games/pop/index.js';
 import sounds from './games/sounds/index.js';
 import peekaboo from './games/peekaboo/index.js';
 import paint from './games/paint/index.js';
+import puzzles from './games/puzzles/index.js';
+import wheels from './games/wheels/index.js';
 import feed from './games/feed/index.js';
 
-const GAME_LIST = [pop, sounds, peekaboo, feed, paint];                       // menu order; fixed so the child learns it
+const GAME_LIST = [pop, sounds, peekaboo, feed, paint, wheels, puzzles];                       // menu order; fixed so the child learns it
 const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
 const q = new URLSearchParams(location.search);
 const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);
@@ -71,6 +73,7 @@ async function startGame(id) {
   await game.mount(gameEl, ctx);
   current = game;
   homeEl.classList.toggle('on', game.id !== 'hub');
+  fsShow(game.id === 'hub');
   switching = false;
 }
 ctx.go = startGame;
@@ -132,6 +135,32 @@ const gate = createParentGate(ctx.pointers, uiEl, openParent);
 window.addEventListener('keydown', (e) => {
   if (e.shiftKey && e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openParent(); }
 });
+
+// --- Full screen button: top middle of the window, on the start screen and the menu only ---
+// Only where the browser can do it (Android and Fire tablets, desktop). An installed iPad app is already full screen.
+const fsRoot = document.documentElement;
+const fsEnter = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+const fsExit = document.exitFullscreen || document.webkitExitFullscreen;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsEl = document.createElement('button');
+fsEl.className = 'fs-btn'; fsEl.setAttribute('aria-label', 'Full screen');
+const fsDraw = () => {
+  fsEl.innerHTML = isFull()
+    ? '<svg viewBox="0 0 48 48"><path d="M19 8v11H8M29 8v11h11M19 40V29H8M29 40V29h11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : '<svg viewBox="0 0 48 48"><path d="M8 18V8h10M40 18V8H30M8 30v10h10M40 30v10H30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+};
+const fsShow = (on) => { fsEl.style.display = on ? '' : 'none'; };
+if (fsEnter && fsExit && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !matchMedia('(display-mode: fullscreen)').matches) {
+  fsDraw();
+  document.body.appendChild(fsEl);
+  for (const type of ['pointerdown', 'pointerup', 'touchstart']) fsEl.addEventListener(type, (e) => e.stopPropagation());
+  fsEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    try { Promise.resolve(isFull() ? fsExit.call(document) : fsEnter.call(fsRoot, { navigationUI: 'hide' })).catch(() => {}); } catch {}
+  });
+  document.addEventListener('fullscreenchange', fsDraw);
+  document.addEventListener('webkitfullscreenchange', fsDraw);
+}
 
 // --- Start screen: wake up Momo. This first touch also unlocks sound. ---
 function showStart() {

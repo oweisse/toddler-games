@@ -1,6 +1,6 @@
 {
- "version": "2026-12-17-8829286",
- "bytes": 10748892,
+ "version": "2026-12-17-5729bcf",
+ "bytes": 10820304,
  "files": [
   "index.html",
   "manifest.webmanifest",
@@ -19,6 +19,12 @@
   "js/core/voice.js",
   "js/data/catalog.js",
   "js/data/lines.js",
+  "js/games/band/_harness.html",
+  "js/games/band/art.js",
+  "js/games/band/game.css",
+  "js/games/band/index.js",
+  "js/games/band/logic.js",
+  "js/games/band/synth.js",
   "js/games/feed/game.css",
   "js/games/feed/index.js",
   "js/games/feed/logic.js",
@@ -34,9 +40,18 @@
   "js/games/pop/game.css",
   "js/games/pop/index.js",
   "js/games/pop/logic.js",
+  "js/games/puzzles/art.js",
+  "js/games/puzzles/game.css",
+  "js/games/puzzles/index.js",
+  "js/games/puzzles/logic.js",
   "js/games/sounds/game.css",
   "js/games/sounds/index.js",
   "js/games/sounds/logic.js",
+  "js/games/wheels/art.js",
+  "js/games/wheels/game.css",
+  "js/games/wheels/index.js",
+  "js/games/wheels/logic.js",
+  "js/games/wheels/sfx.js",
   "js/hub/hub.js",
   "js/main.js",
   "assets/audio/en/fast/hub.feed.m4a",
@@ -815,6 +830,8 @@
   "assets/svg/vehicles/digger.svg",
   "assets/svg/vehicles/firetruck.svg",
   "assets/svg/vehicles/tractor.svg",
-  "assets/svg/vehicles/train.svg"
+  "assets/svg/vehicles/train.svg",
+  "assets/svg/wheels/bus.svg",
+  "assets/svg/wheels/garbagetruck.svg"
  ]
 }

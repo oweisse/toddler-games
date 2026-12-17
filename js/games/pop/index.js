@@ -4,6 +4,17 @@ import { W, H } from '../../core/stage.js';
 import { idsOfKind } from '../../data/catalog.js';
 
 const SCENES = ['bubbles', 'balloons', 'night'];
+// The child picks the scene with three picture buttons on the ground, bottom right.
+const PICK = { size: 78, y: 820 - 48, xs: [1180 - 250, 1180 - 156, 1180 - 62] };
+const PICK_SVG = {
+  bubbles: '<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#bfeaff" stroke="#3b2a20" stroke-width="5"/><circle cx="33" cy="44" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="55" cy="26" r="9" fill="none" stroke="#fff" stroke-width="4"/></svg>',
+  balloons: '<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#8fdcf0" stroke="#3b2a20" stroke-width="5"/><path d="M40 52 Q36 60 41 68" fill="none" stroke="#3b2a20" stroke-width="3"/><ellipse cx="40" cy="34" rx="15" ry="19" fill="#ef5350" stroke="#3b2a20" stroke-width="4"/></svg>',
+  night: '<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#2a2f63" stroke="#3b2a20" stroke-width="5"/><path d="M40 18 l6 14 15 1 -12 10 4 15 -13 -8 -13 8 4 -15 -12 -10 15 -1z" fill="#ffd23f" stroke="#3b2a20" stroke-width="3" stroke-linejoin="round"/></svg>',
+};
+function pickAt(x, y) {
+  if (Math.abs(y - PICK.y) > PICK.size / 2 + 8) return -1;
+  return PICK.xs.findIndex((px) => Math.abs(x - px) <= PICK.size / 2 + 8);
+}
 const COLORS = ['#ef5350', '#ff9838', '#ffd23f', '#5cc46a', '#4a9df0', '#9b6be0'];
 const GROUND_Y = H - 120;
 const PRAISE = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
@@ -39,7 +50,11 @@ export default {
     await ctx.art.preload([...this.passengers, 'parachute']);
     ctx.voice.preload(this.passengers.map((id) => `name.${id}`));
 
-    this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.tap(p.x, p.y)));
+    this.offDown = ctx.pointers.on('down', (p) => {
+      const pick = pickAt(p.x, p.y);
+      if (pick >= 0) return this.choose(pick);
+      this.handle(this.game.tap(p.x, p.y));
+    });
     this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.sweep(p.x, p.y)); });
     this.startRound();
   },
@@ -53,16 +68,26 @@ export default {
 
   later(fn, ms) { this.timers.push(setTimeout(fn, ms / (this.ctx.opts.speed || 1))); },
 
+  /** The child touched a scene button: switch now, and stay there for the next rounds too. */
+  choose(i) {
+    this.ctx.sfx.tick();
+    if (SCENES[i] === this.scene) return;
+    this.chosen = SCENES[i];
+    this.timers.forEach(clearTimeout); this.timers = [];
+    this.startRound();
+  },
+
   startRound() {
     const { ctx } = this;
-    this.scene = SCENES[this.sceneIdx++ % SCENES.length];
+    this.scene = this.chosen || SCENES[this.sceneIdx++ % SCENES.length];
     this.root.replaceChildren();
     this.els.clear();
     const el = document.createElement('div');
     el.className = `pop ${this.scene}`;
     el.innerHTML = `<div class="bg"></div><div class="cloud" style="top:70px"></div>
       <div class="cloud" style="top:210px;animation-delay:-34s;transform:scale(.7)"></div>
-      <div class="layer"></div><div class="ground"></div><div class="drops"></div>`;
+      <div class="layer"></div><div class="ground"></div><div class="drops"></div>` +
+      SCENES.map((sc, i) => `<div class="pop-pick${sc === this.scene ? ' pop-on' : ''}" style="left:${PICK.xs[i] - PICK.size / 2}px;top:${PICK.y - PICK.size / 2}px;width:${PICK.size}px;height:${PICK.size}px">${PICK_SVG[sc]}</div>`).join('');
     this.root.appendChild(el);
     this.layer = el.querySelector('.layer');
     this.drops = el.querySelector('.drops');
