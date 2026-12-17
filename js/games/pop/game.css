@@ -1,0 +1,50 @@
+.pop { position: absolute; inset: 0; overflow: hidden; }
+.pop .bg, .pop .ground { position: absolute; left: 0; right: 0; }
+.pop .bg { top: 0; bottom: 0; }
+.pop .ground { bottom: 0; height: 96px; border-top: 6px solid var(--ink); }
+
+.pop.bubbles .bg { background:
+  linear-gradient(rgba(255,255,255,.35) 3px, transparent 3px) 0 0 / 118px 118px,
+  linear-gradient(90deg, rgba(255,255,255,.35) 3px, transparent 3px) 0 0 / 118px 118px,
+  linear-gradient(#8fdcf0, #c9f1f7); }
+.pop.bubbles .ground { background: #f7fbff; }
+.pop.balloons .bg { background:
+  radial-gradient(ellipse 520px 200px at 22% 100%, #8fd67c 99%, transparent 100%),
+  radial-gradient(ellipse 620px 260px at 78% 104%, #7bcb6a 99%, transparent 100%),
+  linear-gradient(#7cc8ff, #d7f1ff); }
+.pop.balloons .ground { background: #6cc05b; }
+.pop.night .bg { background:
+  radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 34% 9%, #fff 0 2px, transparent 3px),
+  radial-gradient(circle at 58% 22%, #fff 0 3px, transparent 4px), radial-gradient(circle at 81% 12%, #fff 0 2px, transparent 3px),
+  radial-gradient(circle at 92% 36%, #fff 0 2px, transparent 3px), radial-gradient(circle at 22% 44%, #fff 0 2px, transparent 3px),
+  radial-gradient(circle at 70% 48%, #fff 0 2px, transparent 3px), radial-gradient(circle at 45% 62%, #fff 0 2px, transparent 3px),
+  linear-gradient(#141a44, #3a3f86); }
+.pop.night .ground { background: #2a2f63; }
+
+.pop .cloud { position: absolute; width: 260px; height: 80px; border-radius: 60px; background: rgba(255,255,255,.75);
+  animation: drift 60s linear infinite; }
+.pop .cloud::before { content: ''; position: absolute; left: 50px; top: -44px; width: 130px; height: 100px; border-radius: 50%; background: inherit; }
+.pop.night .cloud { background: rgba(255,255,255,.12); }
+@keyframes drift { from { transform: translateX(-320px); } to { transform: translateX(1240px); } }
+
+.floater { position: absolute; left: 0; top: 0; will-change: transform; }
+.floater > .skin { position: absolute; inset: 0; }
+.floater > .skin > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.floater .rider { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; }
+.pop.balloons .floater .rider { top: 16%; }
+.pop.bubbles .floater > .skin { border-radius: 50%; border: 5px solid rgba(255,255,255,.9);
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.25) 22%, rgba(140,220,255,.22) 60%, rgba(255,255,255,.55) 100%);
+  box-shadow: inset -8px -10px 22px rgba(120,170,255,.35); }
+.pop.night .floater > .skin { filter: drop-shadow(0 0 16px rgba(255,220,90,.9)); }
+.floater.in > .skin { animation: floatIn .35s cubic-bezier(.3,1.6,.6,1); }
+@keyframes floatIn { from { transform: scale(.3); } to { transform: scale(1); } }
+.floater.giant > .skin { animation: breathe 1.4s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.04,.96); } }
+.debug-on .floater::after { content: ''; position: absolute; inset: -20px; border-radius: 50%; border: 2px dashed rgba(255,0,0,.7); }
+
+.dropper { position: absolute; left: 0; top: 0; width: 150px; height: 150px; margin: -75px 0 0 -75px; will-change: transform; }
+.dropper img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.dropper .chute { top: -118px; left: -10px; width: 170px; height: 170px; transition: opacity .25s, transform .25s; }
+.dropper.landed .chute { opacity: 0; transform: translateY(-30px) scale(.6); }
+.dropper.landed .who { animation: land .45s cubic-bezier(.3,1.5,.6,1); }
+@keyframes land { 0% { transform: scale(1.25,.7); } 60% { transform: scale(.92,1.1); } 100% { transform: scale(1,1); } }

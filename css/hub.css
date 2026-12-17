@@ -1,0 +1,45 @@
+.hub { position: absolute; inset: 0; background:
+  radial-gradient(circle at 15% 12%, rgba(255,255,255,.7) 0 60px, transparent 62px),
+  radial-gradient(circle at 88% 88%, rgba(255,255,255,.5) 0 90px, transparent 92px),
+  linear-gradient(160deg, #ffe9b8, #ffd0dc 55%, #c9e4ff); }
+.hub .card { position: absolute; border-radius: 44px; border: 7px solid var(--ink);
+  box-shadow: 0 12px 0 rgba(59,42,32,.25); animation: cardBob 3s ease-in-out infinite; overflow: hidden; }
+.hub .card svg { position: absolute; left: 10px; top: 40px; width: 206px; height: 206px; overflow: visible; }
+.hub .card.empty { border: 6px dashed rgba(59,42,32,.18); background: rgba(255,255,255,.28); box-shadow: none; animation: none; }
+@keyframes cardBob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+.card .bob { animation: bobUp 2.4s ease-in-out infinite; }
+.card .bob.b2 { animation-delay: -1.2s; }
+.card .twinkle { animation: twinkle 1.6s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes bobUp { 0%,100% { transform: translateY(8px); } 50% { transform: translateY(-10px); } }
+@keyframes twinkle { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+
+/* home button: hold to go back to the menu */
+.home { position: absolute; left: 30px; top: 30px; width: 110px; height: 110px; display: none; }
+.home.on { display: block; }
+.home svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.home .ring { fill: none; stroke: var(--green); stroke-width: 10; stroke-linecap: round;
+  stroke-dasharray: 327; stroke-dashoffset: 327; transform: rotate(-90deg); transform-origin: 55px 55px; }
+.home.wobble { animation: wobble .45s ease-in-out; }
+@keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+
+/* parent gate progress: shown in the two corners while both are held */
+.gate { position: absolute; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.0);
+  border: 10px solid rgba(255,255,255,.9); opacity: 0; transform: scale(.4); }
+.gate.tr { right: -30px; top: -30px; } .gate.bl { left: -30px; bottom: -30px; }
+
+/* the grown-ups' screen */
+.parent { position: absolute; inset: 0; background: rgba(32,36,58,.92); color: #fff; pointer-events: auto;
+  font: 22px/1.3 -apple-system, system-ui, sans-serif; padding: 44px 70px; overflow: hidden; }
+.parent * { touch-action: manipulation; }
+.parent h1 { margin: 0 0 22px; font-size: 34px; }
+.parent .row { display: flex; align-items: center; gap: 14px; margin: 9px 0; min-height: 54px; }
+.parent .row > label { width: 240px; color: #c9d2ff; }
+.parent button { font: inherit; color: #fff; background: #3b4270; border: 2px solid #5a64a8; border-radius: 14px;
+  padding: 10px 22px; min-width: 96px; }
+.parent button.on { background: #4a9df0; border-color: #bfe0ff; }
+.parent button.danger { background: #8d3040; border-color: #d96a7c; }
+.parent .close { position: absolute; right: 44px; top: 36px; font-size: 24px; }
+.parent .foot { position: absolute; left: 70px; bottom: 34px; color: #9aa3d6; font-size: 18px; }
+
+.parent .status { flex: 1; font-size: 19px; color: #ffd9a0; }
+.parent .status[data-state="ready"] { color: #9df0a8; }

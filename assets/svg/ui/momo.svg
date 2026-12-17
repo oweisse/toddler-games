@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#3b2a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M62 52 L50 22 L82 42 Z" fill="#ffd23f"/><path d="M138 52 L150 22 L118 42 Z" fill="#ffd23f"/>
+<ellipse cx="100" cy="112" rx="78" ry="72" fill="#9b6be0"/>
+<ellipse cx="100" cy="150" rx="46" ry="26" fill="#c3a4f2" stroke="none"/>
+<ellipse cx="28" cy="122" rx="12" ry="18" fill="#9b6be0"/><ellipse cx="172" cy="122" rx="12" ry="18" fill="#9b6be0"/>
+<g stroke-width="4"><circle cx="74" cy="90" r="17" fill="#fff"/><circle cx="74" cy="91" r="6.5" fill="#3b2a20" stroke="none"/><circle cx="77" cy="87" r="2.5" fill="#fff" stroke="none"/></g><g stroke-width="4"><circle cx="126" cy="90" r="17" fill="#fff"/><circle cx="126" cy="91" r="6.5" fill="#3b2a20" stroke="none"/><circle cx="129" cy="87" r="2.5" fill="#fff" stroke="none"/></g>
+<path d="M62 122 Q100 168 138 122 Z" fill="#7a2c3d"/>
+<path d="M84 146 Q100 132 116 146 Q100 158 84 146 Z" fill="#ff7fb0" stroke="none"/>
+<path d="M80 124 l8 12 l8 -12 Z M104 124 l8 12 l8 -12 Z" fill="#fff" stroke-width="3"/>
+<ellipse cx="74" cy="184" rx="18" ry="9" fill="#7c4fc4"/><ellipse cx="126" cy="184" rx="18" ry="9" fill="#7c4fc4"/>
+</svg>

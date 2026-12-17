@@ -1,0 +1,183 @@
+// Boot: stage, touch lockdown, shared services, start screen, game loop.
+import { initStage } from './core/stage.js';
+import { createPointers } from './core/pointers.js';
+import { createParticles } from './core/particles.js';
+import { createAudio } from './core/audio.js';
+import { createSfx } from './core/sfx.js';
+import { createVoice } from './core/voice.js';
+import { createArt } from './core/art.js';
+import { makeRng } from './core/rng.js';
+import { loadSettings } from './core/settings.js';
+import { createHub } from './hub/hub.js';
+import { createParentGate, openParentScreen } from './core/parent.js';
+import { initOffline } from './core/offline.js';
+import pop from './games/pop/index.js';
+
+const GAME_LIST = [pop];                       // menu order; fixed so the child learns it
+const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
+const q = new URLSearchParams(location.search);
+const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);
+const offline = initOffline({ force: q.get('sw') === '1' });
+const opts = { debug: q.get('debug') === '1', seed: num('seed'), level: num('level'), speed: num('speed') || 1, game: q.get('game') };
+
+const $ = (id) => document.getElementById(id);
+const stageEl = $('stage'), gameEl = $('game'), uiEl = $('ui'), debugEl = $('debug');
+if (opts.debug) document.documentElement.classList.add('debug-on');
+
+// --- Browser lockdown: no zoom, scroll, selection or system menus ---
+for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dragstart', 'selectstart', 'dblclick']) {
+  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+// --- Shared services ---
+const settings = loadSettings();
+if (q.get('lang')) settings.lang = q.get('lang');
+initStage(stageEl);
+const audio = createAudio();
+const ctx = {
+  opts, settings, audio,
+  rng: makeRng(opts.seed),
+  pointers: createPointers(stageEl, { debug: opts.debug, debugLayer: debugEl }),
+  particles: createParticles($('fx')),
+  sfx: createSfx(audio),
+  voice: createVoice(audio, settings),
+  art: createArt(),
+};
+
+// Sound is blocked until a touch. Try on every kind of touch event, since
+// iPadOS only accepts some of them as a "user gesture".
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+  window.addEventListener(type, () => { audio.unlock(); audio.setCap(settings.volume); }, { capture: true });
+}
+
+// --- Game switching ---
+let current = null, switching = false;
+async function startGame(id) {
+  if (switching) return;
+  switching = true;
+  current?.unmount();
+  current = null;
+  gameEl.replaceChildren();
+  ctx.particles.clear();
+  const game = GAMES[id] || GAMES.hub;
+  await game.mount(gameEl, ctx);
+  current = game;
+  homeEl.classList.toggle('on', game.id !== 'hub');
+  switching = false;
+}
+ctx.go = startGame;
+
+// --- Home button: hold for half a second to go back to the menu ---
+const HOME = { x: 30, y: 30, size: 110, pad: 15, holdMs: 500 };
+const homeEl = document.createElement('div');
+homeEl.className = 'home';
+homeEl.innerHTML = `<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="#fff" stroke="#3b2a20" stroke-width="6"/>
+  <path d="M26 56 L55 28 L84 56" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 54 L34 82 L76 82 L76 54 L55 34 Z" fill="#ff9838" stroke="#3b2a20" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="48" y="62" width="14" height="20" rx="3" fill="#7a4a22" stroke="#3b2a20" stroke-width="4"/>
+  <circle class="ring" cx="55" cy="55" r="52"/></svg>`;
+uiEl.appendChild(homeEl);
+const ring = homeEl.querySelector('.ring');
+let homeHold = null;
+const setRing = (k) => { ring.style.strokeDashoffset = 327 * (1 - k); };
+ctx.pointers.setGuard((p) => {
+  const on = homeEl.classList.contains('on');
+  const inside = p.x >= HOME.x - HOME.pad && p.x <= HOME.x + HOME.size + HOME.pad && p.y >= HOME.y - HOME.pad && p.y <= HOME.y + HOME.size + HOME.pad;
+  return on && inside ? 'home' : null;
+});
+ctx.pointers.on('uidown', (p) => { if (p.ui === 'home' && !homeHold) homeHold = { id: p.id, at: performance.now() }; });
+ctx.pointers.on('uiup', (p) => {
+  if (!homeHold || homeHold.id !== p.id) return;
+  homeHold = null;
+  setRing(0);
+  // Let go too early: wobble, and explain the first few times.
+  homeEl.classList.remove('wobble'); void homeEl.offsetWidth; homeEl.classList.add('wobble');
+  ctx.sfx.tick();
+  if (settings.holdHints < 3) { settings.holdHints++; settings.save(); ctx.voice.say('ui.hold'); }
+});
+function updateHome(now) {
+  if (!homeHold) return;
+  const k = (now - homeHold.at) / HOME.holdMs;
+  setRing(Math.min(1, k));
+  if (k >= 1) { homeHold = null; setRing(0); ctx.sfx.whoosh(); startGame('hub'); }
+}
+
+// --- Grown-ups' screen ---
+let parentOpen = false;
+function openParent() {
+  if (parentOpen) return;
+  parentOpen = true;
+  paused = true;
+  openParentScreen(uiEl, {
+    settings, games: GAME_LIST, offline,
+    onChange: (key) => { if (key === 'volume') audio.setCap(settings.volume); },
+    onClose: () => {
+      parentOpen = false;
+      paused = false;
+      last = performance.now();
+      startGame(current?.id === 'hub' || !current ? 'hub' : current.id);   // apply the new settings
+    },
+  });
+}
+const gate = createParentGate(ctx.pointers, uiEl, openParent);
+
+// --- Start screen: wake up Momo. This first touch also unlocks sound. ---
+function showStart() {
+  const el = document.createElement('div');
+  el.className = 'start';
+  el.innerHTML = '<div class="ring"></div>';
+  el.appendChild(ctx.art.img('momo'));
+  gameEl.appendChild(el);
+  const off = ctx.pointers.on('down', (p) => {
+    off();
+    audio.unlock();
+    ctx.sfx.boing();
+    ctx.particles.burst(p.x, p.y, { kind: 'sparkle', count: 20, colors: ['#fff', '#ffd23f', '#ff7fb0'], speed: 420, size: 30 });
+    el.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 350, fill: 'forwards' })
+      .onfinish = () => { el.remove(); startGame(opts.game || 'hub'); };
+  });
+}
+
+// --- One loop for the whole app ---
+let last = performance.now(), paused = false, fps = 60;
+function frame(now) {
+  const raw = (now - last) / 1000;
+  last = now;
+  if (!paused) {
+    const dt = Math.min(0.05, raw) * opts.speed;
+    ctx.pointers.update(now);
+    updateHome(now);
+    gate.update(now);
+    current?.update?.(dt);
+    ctx.particles.update(dt);
+    if (opts.debug) {
+      fps += (1 / Math.max(raw, 0.001) - fps) * 0.05;
+      hud.textContent = `${fps.toFixed(0)} fps  particles ${ctx.particles.count()}\nfingers ${ctx.pointers.active.size} (live ${ctx.pointers.live().length})\nsounds ${audio.liveCount()}  lang ${settings.lang}\n${current?.debugInfo?.() ?? ''}`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+document.addEventListener('visibilitychange', () => {
+  paused = document.hidden || parentOpen;
+  if (document.hidden) audio.suspend(); else { last = performance.now(); audio.resume(); }
+});
+
+let hud = null;
+if (opts.debug) {
+  debugEl.innerHTML = '<div class="margin"></div><div class="hud"></div>';
+  hud = debugEl.querySelector('.hud');
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'l' || e.key === 'L') settings.lang = settings.lang === 'en' ? 'he' : 'en';
+    if (e.key === 'p' || e.key === 'P') openParent();
+    if (e.key === 'h' || e.key === 'H') startGame('hub');
+    const n = Number(e.key);
+    if (n >= 1 && n <= GAME_LIST.length) startGame(GAME_LIST[n - 1].id);
+  });
+  window.__tgh = { ctx, get current() { return current; }, startGame, openParent };
+}
+
+showStart();
+requestAnimationFrame(frame);
