@@ -12,8 +12,12 @@ import { createHub } from './hub/hub.js';
 import { createParentGate, openParentScreen } from './core/parent.js';
 import { initOffline } from './core/offline.js';
 import pop from './games/pop/index.js';
+import sounds from './games/sounds/index.js';
+import peekaboo from './games/peekaboo/index.js';
+import paint from './games/paint/index.js';
+import feed from './games/feed/index.js';
 
-const GAME_LIST = [pop];                       // menu order; fixed so the child learns it
+const GAME_LIST = [pop, sounds, peekaboo, feed, paint];                       // menu order; fixed so the child learns it
 const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
 const q = new URLSearchParams(location.search);
 const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);
@@ -29,7 +33,8 @@ if (opts.debug) document.documentElement.classList.add('debug-on');
 for (const type of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dragstart', 'selectstart', 'dblclick']) {
   document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
 }
-document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+// (the grown-ups' screen is the one place that scrolls)
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.parent')) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 // --- Shared services ---

@@ -1,0 +1,96 @@
+/* Feed Momo. Every selector starts with .feed, and class names carry an fd- / is- / m- prefix. */
+.feed { position: absolute; inset: 0; overflow: hidden; }
+.feed .fd-bg { position: absolute; inset: 0; }
+.feed .fd-bg > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+/* ---- Momo: the outer box sways, the inner box plays the poses ---- */
+.feed .fd-momo { position: absolute; left: 590px; top: 230px; width: 540px; height: 540px;
+  transform-origin: 50% 96%; animation: feedSway 3.2s ease-in-out infinite; }
+.feed .fd-momo-in { position: absolute; inset: 0; transform-origin: 50% 96%; will-change: transform; }
+.feed .fd-momo svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+@keyframes feedSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+.feed .m-body, .feed .m-tummy, .feed .m-arm, .feed .m-pupil, .feed .m-jaw { transform-origin: 0 0; }
+.feed .m-body, .feed .m-tummy { transition: transform .45s cubic-bezier(.3, 1.6, .6, 1); }
+.feed .m-lid { opacity: 0; animation: feedBlink 4.3s linear infinite; }
+@keyframes feedBlink { 0%, 93% { opacity: 0; } 94%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+/* mouth: a smile when shut, the big jaw when open, a tongue for "bleh" */
+.feed .m-smile { transition: opacity .08s; }
+.feed .m-jaw { transform: scale(.8, .08); opacity: 0; transition: transform .16s ease-out, opacity .08s; }
+.feed .m-bleh { opacity: 0; }
+.feed .is-open .m-jaw { transform: scale(1, 1); opacity: 1; }
+.feed .is-open .m-smile { opacity: 0; }
+.feed .is-open.is-wide .m-jaw { transform: scale(1.1, 1.24); }
+.feed .is-chew .m-jaw { opacity: 1; animation: feedChew .3s ease-in-out 3; }
+.feed .is-chew .m-smile { opacity: 0; }
+.feed .is-chew .fd-momo-in { animation: feedGulp .3s ease-in-out 3; }
+@keyframes feedChew { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(.86, .16); } }
+@keyframes feedGulp { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .96); } }
+
+.feed .is-no .m-jaw { opacity: 0; }
+.feed .is-no .m-smile { opacity: 1; }
+.feed .is-no .fd-momo-in { animation: feedNo .7s ease-in-out; }
+@keyframes feedNo { 0%,100% { transform: rotate(0); } 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+
+.feed .is-bleh .m-jaw, .feed .is-bleh .m-smile { opacity: 0; }
+.feed .is-bleh .m-bleh { opacity: 1; }
+.feed .is-bleh .fd-momo-in { animation: feedBleh .9s ease-in-out; }
+@keyframes feedBleh { 0%,100% { transform: translateX(0) rotate(0); } 15%, 45%, 75% { transform: translateX(-12px) rotate(-3deg); }
+  30%, 60%, 90% { transform: translateX(12px) rotate(3deg); } }
+
+.feed .is-poke .fd-momo-in { animation: feedPoke .45s cubic-bezier(.3, 1.5, .6, 1); }
+@keyframes feedPoke { 0% { transform: scale(1, 1); } 35% { transform: scale(1.08, .9); } 70% { transform: scale(.96, 1.05); } 100% { transform: scale(1, 1); } }
+
+.feed .is-rumble .m-tummy { animation: feedRumble .8s ease-in-out; }
+@keyframes feedRumble { 0%,100% { transform: scale(1); } 20%, 60% { transform: scale(1.14, .9); } 40%, 80% { transform: scale(.92, 1.12); } }
+
+.feed .is-full .m-arm-l { animation: feedPatL .5s ease-in-out 3; }
+.feed .is-full .m-arm-r { animation: feedPatR .5s ease-in-out 3; }
+.feed .is-full .m-tummy { animation: feedPatTummy .5s ease-in-out 3; }
+@keyframes feedPatL { 0%,100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(26px, 22px) rotate(-55deg); } }
+@keyframes feedPatR { 0%,100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-26px, 22px) rotate(55deg); } }
+@keyframes feedPatTummy { 0%,100% { transform: scale(1.3); } 50% { transform: scale(1.38, 1.22); } }
+
+.feed .is-dance .fd-momo-in { animation: feedDance .56s ease-in-out infinite; }
+@keyframes feedDance { 0%,100% { transform: translateY(0) scale(1.05, .93) rotate(-6deg); } 50% { transform: translateY(-52px) scale(.96, 1.05) rotate(6deg); } }
+
+/* the burp bubble */
+.feed .fd-burp { position: absolute; left: 815px; top: 580px; width: 90px; height: 90px; opacity: 0; will-change: transform, opacity; }
+.feed .fd-burp > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.feed .fd-burp.is-go { animation: feedBurp 1.1s ease-out forwards; }
+@keyframes feedBurp { 0% { transform: translate(0, 0) scale(.2); opacity: 1; } 85% { transform: translate(-90px, -330px) scale(1.3); opacity: 1; }
+  100% { transform: translate(-90px, -340px) scale(1.8); opacity: 0; } }
+
+/* the thought bubble (Momo asks) */
+.feed .fd-bubble { position: absolute; left: 700px; top: 14px; width: 220px; height: 260px; opacity: 0; transform: scale(.4);
+  transform-origin: 75% 100%; transition: transform .3s cubic-bezier(.3, 1.5, .6, 1), opacity .2s; }
+.feed .fd-bubble > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.feed .fd-bubble > img { position: absolute; left: 44px; top: 38px; width: 130px; height: 130px; }
+.feed .fd-bubble.is-show { opacity: 1; transform: scale(1); }
+.feed .fd-bubble.is-pulse > img { animation: feedPulse .5s ease-in-out 2; }
+@keyframes feedPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+
+/* ---- food: the box is moved by the game every frame, the picture inside plays the effects ---- */
+.feed .fd-foods { position: absolute; inset: 0; }
+.feed .fd-food { position: absolute; left: 0; top: 0; width: 150px; height: 150px; margin: -75px 0 0 -75px; will-change: transform, opacity; }
+.feed .fd-pic { position: absolute; inset: 0; transition: transform .12s ease-out; }
+.feed .fd-pic > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.feed .fd-shade { position: absolute; left: 8%; top: 74%; width: 84%; height: 34%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(59,42,32,.4), rgba(59,42,32,0) 70%); opacity: 0; transition: opacity .12s, transform .12s; }
+.feed .fd-food.is-held .fd-pic { transform: scale(1.15); }
+.feed .fd-food.is-held .fd-shade { opacity: 1; transform: translateY(30px) scale(.9); }
+.feed .fd-food.is-in .fd-pic { animation: feedIn .38s cubic-bezier(.3, 1.6, .6, 1); }
+.feed .fd-food.is-land .fd-pic { animation: feedLand .3s ease-out; }
+.feed .fd-food.is-wiggle .fd-pic { animation: feedWiggle .6s ease-in-out 2; }
+.feed .fd-food.is-spin .fd-pic { animation: feedSpin .65s linear; }
+.feed .fd-food.is-out .fd-pic { animation: feedOut .3s ease-in forwards; }
+.feed .fd-food.is-eaten { opacity: 0; transition: transform .2s ease-in, opacity .2s ease-in; }
+@keyframes feedIn { from { transform: scale(.2); } to { transform: scale(1); } }
+@keyframes feedLand { 0% { transform: scale(1.18, .8); } 60% { transform: scale(.94, 1.08); } 100% { transform: scale(1, 1); } }
+@keyframes feedWiggle { 0%,100% { transform: rotate(0) scale(1.1); } 25% { transform: rotate(-13deg) scale(1.16); } 75% { transform: rotate(13deg) scale(1.16); } }
+@keyframes feedSpin { from { transform: rotate(0); } to { transform: rotate(-720deg); } }
+@keyframes feedOut { from { transform: scale(1); opacity: 1; } to { transform: scale(.1); opacity: 0; } }
+
+/* debug (?debug=1): the mouth's hit area */
+.feed .fd-zone { position: absolute; border: 2px dashed rgba(255,0,0,.7); }

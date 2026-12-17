@@ -1,0 +1,57 @@
+.sounds { position: absolute; inset: 0; overflow: hidden; background: #cfeeff; }
+.sounds .bg, .sounds .sky, .sounds .spot { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+.sounds .bg.farm { background:
+  radial-gradient(ellipse 700px 260px at 20% 104%, #8fd67c 99%, transparent 100%),
+  radial-gradient(ellipse 800px 300px at 82% 108%, #7bcb6a 99%, transparent 100%),
+  linear-gradient(#9fd8ff, #e3f6ff); }
+.sounds .bg.zoo { background:
+  radial-gradient(ellipse 760px 280px at 76% 106%, #e9c46a 99%, transparent 100%),
+  radial-gradient(ellipse 700px 240px at 16% 106%, #d9b253 99%, transparent 100%),
+  linear-gradient(#ffd9a0, #fff1d6); }
+.sounds .bg.vehicles { background:
+  linear-gradient(transparent 0 76%, #8a8f9c 76% 100%),
+  linear-gradient(#b9e3f5, #eaf8ff); }
+.sounds.page-farm .bg.farm, .sounds.page-zoo .bg.zoo, .sounds.page-vehicles .bg.vehicles { opacity: 1; }
+
+/* Night falls in sleepy mode: the sky darkens, the sun sinks, the moon appears. */
+.sounds .sky { background: linear-gradient(#141a44, #3a3f86); transition: opacity 1.2s; }
+.sounds.night .sky { opacity: .82; }
+.sounds .sun, .sounds .moon { position: absolute; left: 1038px; top: 190px; width: 110px; height: 110px;
+  transition: transform 1.2s ease-in-out, opacity 1.2s; }
+.sounds .sun svg, .sounds .moon svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.sounds .moon { opacity: 0; transform: translateY(-120px) scale(.6); }
+.sounds.night .sun { opacity: 0; transform: translateY(300px) scale(.7); }
+.sounds.night .moon { opacity: 1; transform: translateY(0) scale(1); }
+
+/* "Who is it?": a soft spotlight so the three choices stand out. */
+.sounds .spot { background: radial-gradient(ellipse 620px 330px at 50% 44%, transparent 60%, rgba(40,30,80,.45) 100%); }
+.sounds.quiz .spot { opacity: 1; }
+
+.sounds .tile { position: absolute; will-change: transform; }
+.sounds .tile .plate { position: absolute; inset: 0; border-radius: 48px; border: 6px solid var(--ink);
+  box-shadow: 0 10px 0 rgba(59,42,32,.22); transition: opacity .8s; }
+.sounds .tile .pose { position: absolute; left: 15px; top: 30px; width: 220px; height: 220px;
+  transform-origin: 50% 85%; transition: transform .8s ease-in-out, opacity .8s; }
+.sounds .tile .pose img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 85%; }
+.sounds .tile .zz { position: absolute; right: 8px; top: 4px; width: 100px; height: 100px; opacity: 0; transition: opacity .6s; }
+.sounds .tile .zz svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+
+.sounds .tile.asleep .pose { transform: rotate(9deg) scale(1.02, .86); opacity: .7; }
+.sounds .tile.asleep .plate { opacity: .55; }
+.sounds .tile.asleep .zz { opacity: 1; }
+.sounds .tile.asleep .zz .z { animation: sounds-zz 2.4s ease-in-out infinite; }
+.sounds .tile.asleep .zz .z2 { animation-delay: -.8s; }
+.sounds .tile.asleep .zz .z3 { animation-delay: -1.6s; }
+@keyframes sounds-zz { 0% { transform: translate(-6px, 10px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translate(8px, -14px); opacity: 0; } }
+
+.sounds .tile.hint .pose { animation: sounds-hint .7s ease-in-out infinite; }
+@keyframes sounds-hint { 0%,100% { transform: translateY(0) scale(1,1); } 45% { transform: translateY(-30px) scale(.96,1.06); } 80% { transform: translateY(0) scale(1.08,.9); } }
+
+.sounds .tab { position: absolute; }
+.sounds .tab .face { position: absolute; inset: 0; border-radius: 34px; border: 6px solid var(--ink); background: #fff6e3;
+  box-shadow: 0 8px 0 rgba(59,42,32,.22); }
+.sounds .tab .face svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.sounds .tab { opacity: .78; transform: scale(.94); transition: transform .25s cubic-bezier(.3,1.6,.6,1), opacity .25s; }
+.sounds .tab.on { opacity: 1; transform: translateY(-8px) scale(1.04); }
+
+.debug-on .sounds .tile::after, .debug-on .sounds .tab::after { content: ''; position: absolute; inset: -5px; border: 2px dashed rgba(255,0,0,.7); }

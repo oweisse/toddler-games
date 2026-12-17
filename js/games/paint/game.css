@@ -1,0 +1,29 @@
+/* Paint and Stamp. Every class is pt-* and every rule starts with .paint, so nothing leaks either way. */
+.paint { position: absolute; inset: 0; overflow: hidden; background: #fffdf6; }
+.paint .pt-layer { position: absolute; left: 0; top: 0; width: 1180px; height: 820px; pointer-events: none; }
+.paint .pt-fresh, .paint .pt-ui { position: absolute; inset: 0; pointer-events: none; }
+.paint .pt-fresh img { position: absolute; will-change: transform; }
+
+.paint .pt-btn { position: absolute; pointer-events: none; }
+.paint .pt-in { position: absolute; inset: 0; will-change: transform; }
+.paint .pt-in > svg, .paint .pt-in > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* stamps sit on a white plate so they read as buttons on top of any painting */
+.paint .pt-stamp .pt-in { background: #fff; border: 5px solid var(--ink); border-radius: 28px; box-shadow: 0 6px 0 rgba(59,42,32,.22); }
+.paint .pt-stamp .pt-in > svg, .paint .pt-stamp .pt-in > img { left: 9%; top: 9%; width: 82%; height: 82%; }
+
+/* the chosen pot or stamp is bigger and bounces */
+.paint .pt-btn.pt-sel { z-index: 2; }
+.paint .pt-btn.pt-sel .pt-in { animation: pt-bounce 1s ease-in-out infinite; }
+.paint .pt-stamp.pt-sel .pt-in { background: #fff3b8; }
+@keyframes pt-bounce {
+  0%, 100% { transform: scale(1.2) translateY(0); }
+  50% { transform: scale(1.2, 1.14) translateY(-10px); }
+}
+
+.paint .pt-sponge.pt-wiping { z-index: 3; }
+
+/* Picture buttons along the bottom: the chosen one is lifted and lit, not bouncing */
+.paint .pt-choice .pt-in { background: #fff; border: 5px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 rgba(59,42,32,.22); opacity: .8; }
+.paint .pt-choice .pt-in > svg { left: 10%; top: 10%; width: 80%; height: 80%; }
+.paint .pt-choice.pt-on .pt-in { background: #fff3b8; opacity: 1; transform: translateY(-10px) scale(1.1); }

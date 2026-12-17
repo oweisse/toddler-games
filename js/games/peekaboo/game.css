@@ -1,0 +1,37 @@
+.peekaboo { position: absolute; inset: 0; overflow: hidden; }
+.peekaboo .bg { position: absolute; inset: 0; }
+.peekaboo .bg > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+/* a hiding place: a back that stays, and one or two covers that move away */
+.peekaboo .spot { position: absolute; }
+.peekaboo .spot .back, .peekaboo .spot .covers, .peekaboo .spot .cover { position: absolute; inset: 0; }
+.peekaboo .spot svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.peekaboo .spot .covers { transform-origin: 50% 100%; }
+.peekaboo .spot .cover { transition: transform .3s cubic-bezier(.3, 1.35, .6, 1); will-change: transform; }
+
+.peekaboo .cover.swing-left { transform-origin: 0% 50%; }
+.peekaboo .cover.swing-right { transform-origin: 100% 50%; }
+.peekaboo .cover.squash, .peekaboo .cover.part-l, .peekaboo .cover.part-r { transform-origin: 50% 100%; }
+.peekaboo .spot.open .cover.swing-left { transform: skewY(-10deg) scaleX(.16); }
+.peekaboo .spot.open .cover.swing-right { transform: skewY(10deg) scaleX(.16); }
+.peekaboo .spot.open .cover.lift { transform: translateY(-50%) rotate(-8deg); }
+.peekaboo .spot.open .cover.slide { transform: translateX(52%); }
+.peekaboo .spot.open .cover.squash { transform: scale(1.08, .2); }
+.peekaboo .spot.open .cover.part-l { transform: translateX(-30%) rotate(-10deg); }
+.peekaboo .spot.open .cover.part-r { transform: translateX(30%) rotate(10deg); }
+
+/* the animals: one element each, moved with transform only */
+.peekaboo .hiders { position: absolute; inset: 0; }
+.peekaboo .hider { position: absolute; left: 0; top: 0; width: 170px; height: 170px; margin: -85px 0 0 -85px;
+  opacity: 0; will-change: transform, opacity; }
+.peekaboo .hider img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 90%; }
+.peekaboo .hider.atrow img { animation: peekabooSway 2.6s ease-in-out infinite; }
+.peekaboo .hider.dance img { animation: peekabooDance .56s ease-in-out infinite; }
+@keyframes peekabooSway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes peekabooDance {
+  0%,100% { transform: translateY(0) scale(1.06, .92) rotate(-5deg); }
+  50% { transform: translateY(-46px) scale(.96, 1.06) rotate(5deg); }
+}
+
+.debug-on .peekaboo .spot::after { content: ''; position: absolute; inset: 0; border: 2px dashed rgba(255,0,0,.7); }
+.debug-on .peekaboo .hider::after { content: ''; position: absolute; inset: 0; border: 2px dashed rgba(0,0,255,.5); border-radius: 50%; }

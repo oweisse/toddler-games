@@ -49,7 +49,7 @@ export function createSfx(audio) {
       n.start(t); n.stop(t + 0.08);
     },
     tick() { if (ok()) tone(1400, { decay: 0.04, peak: 0.12 }); },
-    boing() { if (ok()) tone(180, { type: 'triangle', decay: 0.35, peak: 0.5, slideTo: 520 }); },
+    boing() { if (ok()) tone(330, { type: 'triangle', decay: 0.35, peak: 0.6, slideTo: 880 }); },
     thud() { if (ok()) tone(140, { decay: 0.14, peak: 0.6, slideTo: 60 }); },
     chime(step = 5) { if (ok()) { tone(PENTA[step % PENTA.length] * 2, { decay: 0.7, peak: 0.3 }); tone(PENTA[step % PENTA.length] * 4, { decay: 0.4, peak: 0.1 }); } },
     wobble(n = 0) { if (ok()) tone(220 + n * 60, { type: 'triangle', decay: 0.3, peak: 0.45, slideTo: 330 + n * 90 }); },
