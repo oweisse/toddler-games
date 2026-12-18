@@ -105,7 +105,7 @@ export default {
       this.put(h, at.x, at.y, 0.4, 0);
       this.hiders.set(h.id, h);
     }
-    ctx.voice.preload(this.game.state.cast.flatMap((id) => [`peek.${id}`, `name.${id}`]));
+    ctx.voice.preload(this.game.state.cast.flatMap((id) => [`peek.${id}`, `name.${id}`, `sound.${id}`]));
 
     this.root.replaceChildren(el);
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
@@ -168,7 +168,8 @@ export default {
         h.img.animate([{ transform: 'translateY(0) scale(1.1, .85)' }, { transform: 'translateY(-60px) scale(.95, 1.08)', offset: 0.45 }, { transform: 'translateY(0) scale(1, 1)' }],
           { duration: 420, easing: 'ease-out' });
         ctx.sfx.boing();
-        ctx.voice.say(`name.${e.hider}`);
+        // A found animal that gets poked makes its sound ("Moo! Moo!"); its name if that clip is missing.
+        ctx.voice.say(`sound.${e.hider}`).then((ok) => { if (!ok) ctx.voice.say(`name.${e.hider}`); });
         ctx.particles.burst(h.x, h.y - 40, { kind: 'sparkle', count: 8, colors: ['#fff', '#ffd23f'], speed: 220, size: 20 });
       } else if (e.type === 'miss') {
         ctx.sfx.tick();

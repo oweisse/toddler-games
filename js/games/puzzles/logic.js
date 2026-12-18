@@ -156,7 +156,7 @@ export function layoutProblems(board, L = LAYOUT, { min = 170 } = {}) {
  */
 export function createPuzzles(rng, { fixedLevel, startLevel = 0, layout = LAYOUT } = {}) {
   const L = layout;
-  const fixed = Number.isInteger(fixedLevel) ? clampLevel(fixedLevel) : undefined;
+  let fixed = Number.isInteger(fixedLevel) ? clampLevel(fixedLevel) : undefined;
   const s = {
     level: fixed ?? clampLevel(Number.isInteger(startLevel) ? startLevel : 0),
     phase: 'play',                    // play -> party -> play ...
@@ -404,6 +404,14 @@ export function createPuzzles(rng, { fixedLevel, startLevel = 0, layout = LAYOUT
   /** Pointer ids that are carrying a piece right now. */
   const holders = () => s.items.filter((it) => it.state === 'held').map((it) => it.holder);
 
+  /** The child picked a kind of puzzle: a fresh board of that level now, and it stays at that level. */
+  function choose(level) {
+    fixed = clampLevel(level);
+    s.level = fixed; s.clean = 0; s.driftRun = 0;
+    startBoard();
+    return flush();
+  }
+
   startBoard();
-  return { state: s, layout: L, down, move, up, cancel, update, holders, start: flush };
+  return { state: s, layout: L, down, move, up, cancel, update, holders, choose, start: flush };
 }

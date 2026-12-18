@@ -5,6 +5,9 @@ import { CATALOG } from '../../data/catalog.js';
 
 const PARTY = ['#ef5350', '#ff9838', '#ffd23f', '#5cc46a', '#4a9df0', '#9b6be0', '#ff7fb0'];
 const PRAISE = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
+const CHOOSE = { x: 726, y: 746, r: 38 };      // the "which puzzle?" button, bottom right of the board
+const CARD = 210;                              // picture cards on the chooser sheet: four on top, three below
+const CARDS = [0, 1, 2, 3].map((i) => ({ x: 215 + i * 250, y: 280 })).concat([0, 1, 2].map((i) => ({ x: 340 + i * 250, y: 540 })));
 const SAVE_KEY = 'tgh.puzzles.v1';             // where the auto level is remembered between visits
 const isShape = (kind) => SHAPES.includes(kind);
 const groupOf = (kind) => (isShape(kind) ? 'shape' : CATALOG[kind]?.kind || 'animal');
@@ -112,10 +115,62 @@ export default {
 
     root.replaceChildren(el);
     this.game = createPuzzles(ctx.rng, { fixedLevel: this.fixedLevel, startLevel: loadLevel() });
-    this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.down(p.id, p.x, p.y)));
+    this.buildChooser(el);
+    this.offDown = ctx.pointers.on('down', (p) => {
+      if (this.pickerOpen) return this.pickAt(p.x, p.y);
+      if (Math.hypot(p.x - CHOOSE.x, p.y - CHOOSE.y) <= CHOOSE.r + 14) return this.openPicker(true);
+      this.handle(this.game.down(p.id, p.x, p.y));
+    });
     this.offMove = ctx.pointers.on('move', (p) => this.handle(this.game.move(p.id, p.x, p.y)));
     this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
     this.handle(this.game.start());
+  },
+
+  /** A round button on the board opens a sheet of seven picture cards, one per kind of puzzle. */
+  buildChooser(el) {
+    const { ctx } = this;
+    const btn = div('pz-choose');
+    btn.style.cssText = `left:${CHOOSE.x - CHOOSE.r}px;top:${CHOOSE.y - CHOOSE.r}px;width:${CHOOSE.r * 2}px;height:${CHOOSE.r * 2}px`;
+    btn.innerHTML = '<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fff" stroke="#3b2a20" stroke-width="5"/><rect x="20" y="20" width="17" height="17" rx="4" fill="#ef5350"/><rect x="43" y="20" width="17" height="17" rx="4" fill="#ffd23f"/><rect x="20" y="43" width="17" height="17" rx="4" fill="#5cc46a"/><rect x="43" y="43" width="17" height="17" rx="4" fill="#4a9df0"/></svg>';
+    const sheet = div('pz-sheet');
+    const pic = (id, extra = '') => `<img src="${ctx.art.src(id)}" style="${extra}" draggable="false">`;
+    const shape = { circle: '<circle cx="50" cy="50" r="38" fill="#ef5350" stroke="#3b2a20" stroke-width="6"/>', square: '<rect x="14" y="14" width="72" height="72" rx="8" fill="#4a9df0" stroke="#3b2a20" stroke-width="6"/>', triangle: '<path d="M50 12 L90 86 L10 86 Z" fill="#5cc46a" stroke="#3b2a20" stroke-width="6" stroke-linejoin="round"/>' };
+    const faces = [
+      `<div class="pz-mini pz-m2">${pic('cow')}${pic('duck')}</div>`,
+      `<div class="pz-mini pz-m3">${pic('car')}${pic('train')}${pic('airplane')}</div>`,
+      `<div class="pz-mini pz-m4">${pic('cow')}${pic('pig')}${pic('sheep')}${pic('duck')}</div>`,
+      `<div class="pz-mini pz-m3">${Object.values(shape).map((g) => `<svg viewBox="0 0 100 100">${g}</svg>`).join('')}</div>`,
+      `<div class="pz-mini pz-m2">${pic('lion', 'filter:brightness(0);opacity:.38')}${pic('lion')}</div>`,
+      `<div class="pz-mini pz-cut pz-cut2">${pic('firetruck')}</div>`,
+      `<div class="pz-mini pz-cut pz-cut4">${pic('lion')}</div>`,
+    ];
+    this.cards = CARDS.map((c, i) => {
+      const card = div('pz-card');
+      card.style.cssText = `left:${c.x - CARD / 2}px;top:${c.y - CARD / 2}px;width:${CARD}px;height:${CARD}px`;
+      card.innerHTML = faces[i];
+      sheet.appendChild(card);
+      return card;
+    });
+    el.append(btn, sheet);
+    this.sheet = sheet;
+    this.pickerOpen = false;
+  },
+
+  openPicker(on) {
+    this.pickerOpen = on;
+    this.sheet.classList.toggle('is-open', on);
+    this.cards.forEach((c, i) => c.classList.toggle('is-on', i === this.game.state.level));
+    this.ctx.sfx.tick();
+  },
+
+  pickAt(x, y) {
+    const i = CARDS.findIndex((c) => Math.abs(x - c.x) <= CARD / 2 + 10 && Math.abs(y - c.y) <= CARD / 2 + 10);
+    this.openPicker(false);
+    if (i < 0 || i === this.game.state.level) return;
+    this.timers.forEach(clearTimeout); this.timers = [];
+    saveLevel(i);
+    this.ctx.sfx.chime(i);
+    this.handle(this.game.choose(i));
   },
 
   unmount() {

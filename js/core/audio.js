@@ -71,7 +71,7 @@ export function createAudio() {
     while (liveFx.length > MAX_FX) { const old = liveFx.shift(); try { old.stop(ctx.currentTime + 0.03); } catch {} }
   }
 
-  /** Speak one clip. A new line replaces the one playing. Returns false if the clip is missing. */
+  /** Speak one clip. A new line replaces the one playing. Returns false if the clip is missing, else its length in seconds. */
   async function speak(url) {
     if (!ctx) return false;
     const buf = await load(url);
@@ -82,7 +82,7 @@ export function createAudio() {
       groups.music.gain.setTargetAtTime(0.25, ctx.currentTime, 0.05);
       groups.music.gain.setTargetAtTime(0.5, ctx.currentTime + buf.duration, 0.2);
     }
-    return true;
+    return buf.duration || true;      // truthy: how long the clip runs, in seconds
   }
 
   return {

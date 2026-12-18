@@ -97,7 +97,7 @@ export default {
     const all = PAGES.flatMap((p) => p.items);
     await ctx.art.preload(PAGES[0].items);
     ctx.art.preload(all);
-    ctx.voice.preload([...PAGES.map((p) => `sounds.${p.name}`), ...PAGES[0].items.map((id) => `name.${id}`)]);
+    ctx.voice.preload([...PAGES.map((p) => `sounds.${p.name}`), ...PAGES[0].items.flatMap((id) => [`sound.${id}`, `name.${id}`])]);
 
     const el = document.createElement('div');
     el.className = 'sounds';
@@ -131,13 +131,24 @@ export default {
 
   later(fn, ms) { this.timers.push(setTimeout(fn, ms / (this.ctx.opts.speed || 1))); },
 
-  /** The one place sounds are made. Swap in real recordings (fx.<id>) here later. */
-  playSound(id) {
+  /** The stand-in noise for an item, used only when its spoken sound word is missing. */
+  standIn(id) {
     const { sfx } = this.ctx;
     for (const [delay, name, arg] of SOUNDS[id] || [[0, 'boing']]) {
       if (delay) this.later(() => sfx[name](arg), delay);
       else sfx[name](arg);
     }
+  },
+
+  /** The one place sounds are made: the voice says the sound word ("Moo! Moo!"), then `line` if given. */
+  playSound(id, line, gap = 150) {
+    clearTimeout(this.voiceTimer);
+    const turn = this.turn = (this.turn || 0) + 1;
+    this.ctx.voice.say(`sound.${id}`).then((secs) => {
+      if (turn !== this.turn) return;                    // a newer touch took over
+      if (!secs) this.standIn(id);
+      if (line) this.sayLater(line, secs ? secs * 1000 + gap : 260);
+    });
   },
 
   /** Speak a moment after the sound. A newer line always replaces a waiting one. */
@@ -150,7 +161,7 @@ export default {
     const name = PAGES[page].name;
     this.el.className = `sounds page-${name}`;
     this.tabs.forEach((t, i) => t.classList.toggle('on', i === page));
-    this.ctx.voice.preload(PAGES[page].items.flatMap((id) => [`name.${id}`, `says.${id}`]));
+    this.ctx.voice.preload(PAGES[page].items.flatMap((id) => [`sound.${id}`, `name.${id}`, `says.${id}`]));
   },
 
   buildTiles(ids) {
@@ -191,8 +202,7 @@ export default {
       const tile = e.slot != null ? this.tiles[e.slot] : null;
       if (e.type === 'touch' || e.type === 'wrong') {
         this.dance(tile);
-        this.playSound(e.id);
-        this.sayLater(e.line);
+        this.playSound(e.id, e.line);
         if (tile) ctx.particles.burst(tile.cx, tile.cy, { kind: 'sparkle', count: 6, colors: ['#fff', '#ffe9a8'], speed: 260, size: 20 });
         if (e.hint) this.tiles.find((t) => t.id === e.answer)?.el.classList.add('hint');
       } else if (e.type === 'page') {
@@ -211,8 +221,7 @@ export default {
       } else if (e.type === 'wake') {
         tile?.el.classList.remove('asleep');
         this.dance(tile, 'stretch');
-        this.playSound(e.id);
-        this.sayLater(e.line);
+        this.playSound(e.id, e.line);
         if (tile) ctx.particles.burst(tile.cx, tile.cy, { kind: 'sparkle', count: 12, colors: ['#fff', '#ffd23f'], speed: 320, size: 24 });
       } else if (e.type === 'allAwake') {
         this.el.classList.remove('night');
@@ -227,17 +236,15 @@ export default {
       } else if (e.type === 'ask') {
         if (!e.again) { this.buildTiles(e.tiles); ctx.sfx.whoosh(); }
         this.el.classList.add('quiz');
-        this.later(() => this.playSound(e.answer), e.again ? 0 : 350);
-        this.sayLater(e.line, e.again ? 500 : 900);
+        this.later(() => this.playSound(e.answer, e.line, 250), e.again ? 0 : 350);
         if (e.hint) this.tiles.find((t) => t.id === e.answer)?.el.classList.add('hint');
       } else if (e.type === 'right') {
         tile?.el.classList.remove('hint');
         this.dance(tile, 'hop2');
-        this.playSound(e.id);
+        this.playSound(e.id, e.line);
         ctx.sfx.fanfare();
         ctx.particles.shower(PARTY);
         if (tile) ctx.particles.burst(tile.cx, tile.cy, { kind: 'confetti', count: 40, colors: PARTY, speed: 560, size: 14 });
-        this.sayLater(e.line, 500);
         this.later(() => { if (this.game.state.mode === 'cheer') ctx.voice.say(ctx.rng.pick(PRAISE)); }, 2100);
       } else if (e.type === 'resume') {
         this.el.classList.remove('quiz', 'night');
