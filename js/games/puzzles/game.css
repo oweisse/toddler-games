@@ -99,3 +99,4 @@
 .puzzles .pz-cut::before { left: 50%; top: -6px; bottom: -6px; width: 10px; margin-left: -5px; }
 .puzzles .pz-cut4::after { top: 50%; left: -6px; right: -6px; height: 10px; margin-top: -5px; }
 .puzzles .pz-card.is-on .pz-cut::before, .puzzles .pz-card.is-on .pz-cut4::after { background: #ffe27a; }
+.puzzles .pz-auto svg { width: 72%; height: 72%; }

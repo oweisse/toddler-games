@@ -6,8 +6,8 @@ import { CATALOG } from '../../data/catalog.js';
 const PARTY = ['#ef5350', '#ff9838', '#ffd23f', '#5cc46a', '#4a9df0', '#9b6be0', '#ff7fb0'];
 const PRAISE = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
 const CHOOSE = { x: 726, y: 746, r: 38 };      // the "which puzzle?" button, bottom right of the board
-const CARD = 210;                              // picture cards on the chooser sheet: four on top, three below
-const CARDS = [0, 1, 2, 3].map((i) => ({ x: 215 + i * 250, y: 280 })).concat([0, 1, 2].map((i) => ({ x: 340 + i * 250, y: 540 })));
+const CARD = 210;                              // picture cards on the chooser sheet: four on top, four below (7 puzzles + Auto)
+const CARDS = [0, 1, 2, 3].map((i) => ({ x: 215 + i * 250, y: 280 })).concat([0, 1, 2, 3].map((i) => ({ x: 215 + i * 250, y: 540 })));
 const SAVE_KEY = 'tgh.puzzles.v1';             // where the auto level is remembered between visits
 const isShape = (kind) => SHAPES.includes(kind);
 const groupOf = (kind) => (isShape(kind) ? 'shape' : CATALOG[kind]?.kind || 'animal');
@@ -112,7 +112,7 @@ export default {
       new Promise((ok) => setTimeout(ok, 700)),
     ]);
     if (!this.alive) return;
-    ctx.voice.preload([...KINDS.map((k) => `name.${k}`), ...PRAISE]);
+    ctx.voice.preload([...KINDS.map((k) => `name.${k}`), ...KINDS.filter((k) => CATALOG[k]?.fx).map((k) => `sound.${k}`), ...PRAISE]);
 
     root.replaceChildren(el);
     this.game = createPuzzles(ctx.rng, { fixedLevel: this.fixedLevel, startLevel: loadLevel() });
@@ -145,6 +145,7 @@ export default {
       `<div class="pz-mini pz-m2">${pic('lion', 'filter:brightness(0);opacity:.38')}${pic('lion')}</div>`,
       `<div class="pz-mini pz-cut pz-cut2">${pic('firetruck')}</div>`,
       `<div class="pz-mini pz-cut pz-cut4">${pic('lion')}</div>`,
+      `<div class="pz-mini pz-auto"><svg viewBox="0 0 80 80" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M62 40 A22 22 0 1 1 52 21"/><path d="M50 8 L54 22 L40 26"/></svg></div>`,
     ];
     this.cards = CARDS.map((c, i) => {
       const card = div('pz-card');
@@ -161,14 +162,29 @@ export default {
   openPicker(on) {
     this.pickerOpen = on;
     this.sheet.classList.toggle('is-open', on);
-    this.cards.forEach((c, i) => c.classList.toggle('is-on', i === this.game.state.level));
+    const isAuto = this.fixedLevel === undefined;
+    this.cards.forEach((c, i) => c.classList.toggle('is-on', i === LEVELS.length ? isAuto : (!isAuto && i === this.game.state.level)));
     this.ctx.sfx.tick();
   },
 
   pickAt(x, y) {
     const i = CARDS.findIndex((c) => Math.abs(x - c.x) <= CARD / 2 + 10 && Math.abs(y - c.y) <= CARD / 2 + 10);
     this.openPicker(false);
-    if (i < 0 || i === this.game.state.level) return;
+    if (i < 0) return;
+    if (i === LEVELS.length) {
+      if (this.fixedLevel === undefined) return;
+      this.fixedLevel = undefined;
+      this.ctx.settings.difficulty.puzzles = 'auto';
+      this.ctx.settings.save();
+      this.timers.forEach(clearTimeout); this.timers = [];
+      this.ctx.sfx.chime(7);
+      this.handle(this.game.choose('auto'));
+      return;
+    }
+    if (this.fixedLevel === i && i === this.game.state.level) return;
+    this.fixedLevel = i;
+    this.ctx.settings.difficulty.puzzles = i;
+    this.ctx.settings.save();
     this.timers.forEach(clearTimeout); this.timers = [];
     saveLevel(i);
     this.ctx.sfx.chime(i);
@@ -324,6 +340,8 @@ export default {
           this.flash(el, 'is-happy', 650);
           fx.poke(e.item.slot ?? 0);
           ctx.particles.burst(e.x, e.y, { kind: 'sparkle', count: 6, colors: ['#fff', '#ffd23f'], speed: 200, size: 18 });
+          if (CATALOG[e.item.kind]?.fx) this.say(`sound.${e.item.kind}`);
+          else this.say(`name.${e.item.kind}`);
           break;
         case 'done': {
           const set = this.set, cut = !!e.board.pieces[0].part;

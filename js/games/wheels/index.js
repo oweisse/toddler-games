@@ -16,6 +16,7 @@ const SPOT = {
   firetruck: [0.675, 0.22], train: [0.75, 0.13], tractor: [0.59, 0.13],
   elephant: [0.74, 0.8], dog: [0.5, 0.45],
 };
+const HAS_SOUND = new Set(['car', 'firetruck', 'digger', 'tractor', 'train', 'airplane', 'pig', 'elephant', 'dog']);
 
 const div = (cls, html) => {
   const el = document.createElement('div');
@@ -102,7 +103,7 @@ export default {
     bg.fillRect(0, 0, BRUSH_R * 2, BRUSH_R * 2);
     this.brush = b;
 
-    ctx.voice.preload(['wash.clean', 'wash.rinse', 'wash.dry']);
+    ctx.voice.preload(['wash.clean', 'wash.rinse', 'wash.dry', ...[...HAS_SOUND].map((id) => `sound.${id}`)]);
     this.showTools();
     this.placeCar(-(BOX.x + SIZE + 60));
 
@@ -379,7 +380,7 @@ export default {
         this.showTools();
         ctx.sfx.fanfare();
         wsfx.shine();
-        ctx.voice.say('wash.clean');
+        ctx.voice.sayAll(HAS_SOUND.has(e.id) ? ['wash.clean', `sound.${e.id}`] : ['wash.clean'], 180);
         this.later(() => this.special(e.special, TADA * 1000 - 700), 500);
       } else if (e.type === 'leave') {
         wsfx.honkHappy();

@@ -14,6 +14,9 @@
   repeating-linear-gradient(90deg, transparent 0 146px, rgba(59,42,32,.16) 146px 150px), linear-gradient(#e7b477, #cf9552); }
 .band .bd-spot { position: absolute; left: 380px; top: 96px; width: 420px; height: 420px; border-radius: 50%;
   background: radial-gradient(circle, rgba(255,246,200,.6) 0 45%, rgba(255,246,200,0) 70%); }
+.band[data-pose="step"] .bd-spot, .band[data-pose="jump"] .bd-spot { animation: bd-spotbeat .6s ease-in-out infinite alternate; }
+.band[data-pose="wild"] .bd-spot { animation: bd-spotbeat .3s ease-in-out infinite alternate; }
+@keyframes bd-spotbeat { from { transform: scale(.96); opacity: .82; } to { transform: scale(1.1); opacity: 1; } }
 
 /* disco lights: slow sweeping beams, only when the dancing goes wild */
 .band .bd-lights { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }

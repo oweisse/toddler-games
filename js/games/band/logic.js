@@ -105,6 +105,12 @@ export const SONGS = [
   tune('wheels', 'CCCCGGCC', [
     [G3, 1, 3], [C4, 1, 0], [C4, 0.5, 0], [C4, 0.5, 0], [C4, 1, 0], [E4, 1, 2], [G4, 1, 3], [E4, 1, 2], [C4, 2, 0],
     [D4, 1, 1], [B3, 1, 4], [G3, 2, 3], [G4, 1, 3], [E4, 1, 2], [C4, 2, 0]], { pickup: 1 }),
+  tune('yonatan', 'CCGGCGCC', [
+    [G4, 1, 3], [E4, 1, 2], [E4, 2, 2], [F4, 1, 3], [D4, 1, 1], [D4, 2, 1],
+    [C4, 1, 0], [E4, 1, 2], [G4, 1, 3], [G4, 1, 3], [C4, 4, 0]]),
+  tune('mary', 'CCCCGGCC', [
+    [E4, 1, 2], [D4, 1, 1], [C4, 1, 0], [D4, 1, 1], [E4, 1, 2], [E4, 1, 2], [E4, 2, 2],
+    [D4, 1, 1], [D4, 1, 1], [E4, 1, 2], [D4, 1, 1], [C4, 4, 0]]),
 ];
 const CHORD = { C: { bass: C3, horn: C5 }, F: { bass: F3, horn: A4 }, G: { bass: G3, horn: G4 } };
 const COUNT_IN = 2;   // two stick clicks before the band starts
