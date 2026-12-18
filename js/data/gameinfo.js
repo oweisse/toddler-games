@@ -43,8 +43,8 @@ export const GAME_INFO = {
   },
   where: {
     ages: '2+',
-    en: { title: 'Where Is It?', skills: ['Understanding spoken words', 'Listening to a question and answering it', 'Animal and vehicle names'] },
-    he: { title: 'איפה זה?', skills: ['הבנת מילים שנאמרות', 'הקשבה לשאלה ומענה עליה', 'שמות של חיות וכלי רכב'] },
+    en: { title: 'Where Is It?', skills: ['Understanding spoken words', 'Listening to a question and answering it', 'Animals, vehicles, food, sea life, and everyday things'] },
+    he: { title: 'איפה זה?', skills: ['הבנת מילים שנאמרות', 'הקשבה לשאלה ומענה עליה', 'חיות, כלי רכב, אוכל, חיות ים וחפצים יומיומיים'] },
   },
   sort: {
     ages: '2½+',

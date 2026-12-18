@@ -67,6 +67,7 @@ export default makePickPlaceGame({
         break;
       }
       case 'wrong': if (e.target) api.sayAll([`name.${e.target.key}`]); break;     // "Pig!": not her mother
+      case 'hint': if (e.target) api.say(`sound.${e.target.key}`); break;          // mother calls out to her baby
     }
   },
 });

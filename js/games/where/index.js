@@ -4,9 +4,13 @@ import { CATALOG } from '../../data/catalog.js';
 
 const ANIMALS = Object.keys(CATALOG).filter((id) => CATALOG[id].kind === 'animal');
 const VEHICLES = Object.keys(CATALOG).filter((id) => CATALOG[id].kind === 'vehicle');
+const FOODS = Object.keys(CATALOG).filter((id) => CATALOG[id].kind === 'food');
+const SEA = Object.keys(CATALOG).filter((id) => CATALOG[id].kind === 'sea');
+const THINGS = Object.keys(CATALOG).filter((id) => CATALOG[id].kind === 'thing');
 const FARM = ANIMALS.filter((id) => CATALOG[id].group === 'farm');
 const ZOO = ANIMALS.filter((id) => CATALOG[id].group === 'zoo');
-const ALL = [...ANIMALS, ...VEHICLES];
+const GROUPS = [FARM, ZOO, VEHICLES, FOODS, SEA, THINGS];
+const ALL = [...ANIMALS, ...VEHICLES, ...FOODS, ...SEA, ...THINGS];
 // Items that have a "Who says moo?" line, for the listening level.
 const BY_SOUND = ['cow', 'sheep', 'pig', 'horse', 'duck', 'rooster', 'lion', 'elephant', 'monkey', 'snake', 'frog', 'owl', 'train', 'firetruck', 'digger', 'airplane', 'car', 'tractor'];
 
@@ -22,12 +26,11 @@ export function makeRound(level, rng) {
   const n = level === 0 ? 2 : 3;
   let pool = ALL, ask = 'where';
   if (level === 0 || level === 1) {
-    // Easy: pictures from different kinds, so they look nothing alike.
-    const a = rng.pick(ANIMALS), v = rng.pick(VEHICLES);
-    const third = rng.pick(ANIMALS.filter((id) => id !== a && CATALOG[id].group !== CATALOG[a].group));
-    pool = n === 2 ? [a, v] : [a, v, third];
+    // Easy: pictures from different groups, so they look nothing alike.
+    const chosen = rng.shuffle(GROUPS).slice(0, n);
+    pool = chosen.map((g) => rng.pick(g));
   } else if (level === 2) {
-    pool = rng.pick([FARM, ZOO, VEHICLES]);
+    pool = rng.pick(GROUPS);
   } else {
     pool = rng.pick([FARM, ZOO, VEHICLES]).filter((id) => BY_SOUND.includes(id));
     ask = 'who';
@@ -69,13 +72,17 @@ export default makePickPlaceGame({
     const round = game.game?.state.round;
     switch (e.type) {
       case 'round':
-        ctx.voice.preload([e.round.line, ...e.round.items.flatMap((i) => [`name.${i.key}`, `sound.${i.key}`])]);
+        ctx.voice.preload([e.round.line, ...e.round.items.flatMap((i) => (CATALOG[i.key]?.fx ? [`name.${i.key}`, `sound.${i.key}`] : [`name.${i.key}`]))]);
         api.later(() => api.sayAll([e.round.line]), 450);
         break;
-      case 'right':
-        // It answers with its own sound, then its name, then praise (chained by real audio length).
-        api.sayAll([`sound.${e.item.key}`, `name.${e.item.key}`, ctx.rng.pick(PRAISE)], 180);
+      case 'right': {
+        // It answers with its own sound (when it has one), then its name, then praise.
+        const lines = CATALOG[e.item.key]?.fx
+          ? [`sound.${e.item.key}`, `name.${e.item.key}`, ctx.rng.pick(PRAISE)]
+          : [`name.${e.item.key}`, ctx.rng.pick(PRAISE)];
+        api.sayAll(lines, 180);
         break;
+      }
       case 'wrong':
         // The correction is simply what was touched; then the question again.
         api.sayAll([`name.${e.item.key}`, round.line], 500);

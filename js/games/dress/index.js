@@ -98,21 +98,28 @@ export default makePickPlaceGame({
   },
   scene: (round) => `<div class="dr-bg ${round.sky ? `dr-${round.sky}` : ''}"></div><div class="dr-floor"></div><div class="dr-rack"></div>` +
     (round.sky ? `<div class="dr-sky">${SKY[round.sky]}</div>` : ''),
+  repeatLine: (round) => round.line,
   drawTarget: () => child(),
   drawItem: (it) => svg(CLOTHES[it.key].box, CLOTHES[it.key].art),
   on(e, api) {
     const { ctx, game } = api;
+    const round = game.game?.state.round;
     switch (e.type) {
       case 'round':
+        game.wrongWeatherPokes = 0;
         if (e.round.sky || e.n % 3 === 0) api.later(() => api.sayAll([e.round.line]), 450);
         break;
-      case 'place':
+      case 'place': {
         api.el(e.item).style.zIndex = 5 + e.item.layer;        // a coat goes over trousers, a hat on top
-        api.sayAll([CLOTHES[e.item.key].say]);
+        const lines = [CLOTHES[e.item.key].say];
+        if (game.game.state.phase === 'party') lines.push('dress.done', ctx.rng.pick(PRAISE));
+        api.sayAll(lines, 180);
         break;
-      case 'poke': api.sayAll([CLOTHES[e.item.key].say]); break;   // not for this weather: it only says its name
-      case 'done':
-        api.later(() => { if (game.game.state.phase === 'party') api.sayAll(['dress.done', ctx.rng.pick(PRAISE)], 250); }, 900);
+      }
+      case 'poke':
+        game.wrongWeatherPokes = (game.wrongWeatherPokes || 0) + 1;
+        // Not for this weather: say its name, and on the 2nd+ poke remind them of the weather.
+        api.sayAll(round?.sky && game.wrongWeatherPokes >= 2 ? [CLOTHES[e.item.key].say, round.line] : [CLOTHES[e.item.key].say], 260);
         break;
     }
   },
