@@ -22,7 +22,7 @@ export function makeRound(level, rng) {
   const xs = babies === 1 ? [590] : babies === 2 ? [400, 780] : [270, 590, 910];
   const kids = rng.shuffle(picked.slice(0, babies));
   return {
-    mode: 'place', party: 3,
+    mode: 'place', party: 4.2,
     targets: picked.map((b, i) => {
       const p = at[order[i]];
       return { key: momOf(b), art: momOf(b), x: p.x, y: p.y, w: size, h: size, spots: [{ x: p.x + size * 0.34, y: p.y + size * 0.34 }] };
@@ -60,12 +60,12 @@ export default makePickPlaceGame({
       case 'lift': api.sayAll([`baby.${e.item.key}`]); break;
       case 'place':
         // "The calf found its mommy!" and the mother answers with her sound.
-        api.sayAll([`baby.found.${e.item.key}`, `sound.${e.target.key}`], 120);
+        api.sayAll([`baby.found.${e.item.key}`, `name.${e.target.key}`, `sound.${e.target.key}`], 120);     // "The calf found its mommy! Cow! Moo"
         ctx.particles.burst(e.target.x, e.target.y - 60, { kind: 'confetti', count: 14, colors: ['#ff7fa0', '#ffd23f', '#fff'], speed: 300, size: 16 });
         break;
       case 'wrong': if (e.target) api.sayAll([`name.${e.target.key}`]); break;     // "Pig!": not her mother
       case 'done':
-        api.later(() => { if (game.game.state.phase === 'party') api.say(ctx.rng.pick(PRAISE)); }, 2300);
+        api.later(() => { if (game.game.state.phase === 'party') api.say(ctx.rng.pick(PRAISE)); }, 3500);
         break;
     }
   },

@@ -79,6 +79,7 @@ async function startGame(id) {
   current = game;
   homeEl.classList.toggle('on', game.id !== 'hub');
   optEl.classList.toggle('on', hasOptions(game));
+  gearEl.classList.toggle('on', game.id === 'hub'); gearHold = null; setGearRing(0);
   Object.assign(OPT, game.optionsAt || OPT_HOME);
   optEl.style.left = OPT.x + 'px'; optEl.style.top = OPT.y + 'px';
   fsShow(game.id === 'hub');
@@ -104,8 +105,35 @@ ctx.pointers.setGuard((p) => {
   const inside = p.x >= HOME.x - HOME.pad && p.x <= HOME.x + HOME.size + HOME.pad && p.y >= HOME.y - HOME.pad && p.y <= HOME.y + HOME.size + HOME.pad;
   if (on && inside) return 'home';
   const o = optEl.classList.contains('on') && p.x >= OPT.x - OPT.pad && p.x <= OPT.x + OPT.size + OPT.pad && p.y >= OPT.y - OPT.pad && p.y <= OPT.y + OPT.size + OPT.pad;
-  return o ? 'opts' : null;
+  if (o) return 'opts';
+  const g = gearEl.classList.contains('on') && Math.hypot(p.x - (GEAR.x + GEAR.size / 2), p.y - (GEAR.y + GEAR.size / 2)) <= GEAR.size / 2 + GEAR.pad;
+  return g ? 'gear' : null;
 });
+
+// --- Grown-ups button (top right of the menu): hold it for three seconds. A short touch does nothing.
+const GEAR = { x: 1180 - 16 - 72, y: 14, size: 72, pad: 10, holdMs: 3000 };
+const gearEl = document.createElement('div');
+gearEl.className = 'gear';
+gearEl.innerHTML = `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fff" stroke="#3b2a20" stroke-width="5"/>
+  <g fill="#8a7a6e" stroke="#3b2a20" stroke-width="3" stroke-linejoin="round">
+  <path d="M36 14h8l2 7 5 2 6-4 6 6-4 6 2 5 7 2v8l-7 2-2 5 4 6-6 6-6-4-5 2-2 7h-8l-2-7-5-2-6 4-6-6 4-6-2-5-7-2v-8l7-2 2-5-4-6 6-6 6 4 5-2z"/>
+  <circle cx="40" cy="40" r="9" fill="#fff"/></g><circle class="ring" cx="40" cy="40" r="38"/></svg>`;
+uiEl.appendChild(gearEl);
+const gearRing = gearEl.querySelector('.ring');
+let gearHold = null;
+const setGearRing = (k) => { gearRing.style.strokeDashoffset = 239 * (1 - k); };
+ctx.pointers.on('uidown', (p) => { if (p.ui === 'gear' && !gearHold) gearHold = { id: p.id, at: performance.now() }; });
+ctx.pointers.on('uiup', (p) => {
+  if (!gearHold || gearHold.id !== p.id) return;
+  gearHold = null; setGearRing(0);
+  gearEl.classList.remove('wobble'); void gearEl.offsetWidth; gearEl.classList.add('wobble');
+});
+function updateGear(now) {
+  if (!gearHold) return;
+  const k = (now - gearHold.at) / GEAR.holdMs;
+  setGearRing(Math.min(1, k));
+  if (k >= 1) { gearHold = null; setGearRing(0); ctx.sfx.tick(); openParent(); }
+}
 
 // --- Options button (top right, in every game with levels): opens a sheet of level cards.
 // It is the same setting as "Difficulty" on the grown-ups' screen, only easier to find.
@@ -150,6 +178,22 @@ function openOptions() {
     b.onclick = (e) => { e.stopPropagation(); settings.difficulty[game.id] = value; settings.save(); close(true); };
     cards.appendChild(b);
   }
+  for (const o of game.options || []) {                             // the game's other choices, e.g. "Count up to"
+    const row = document.createElement('div');
+    row.className = 'lv-opt';
+    row.innerHTML = '<span class="lv-opt-name"></span>';
+    row.querySelector('span').textContent = o.label;
+    const cur = settings.gameOpts[game.id]?.[o.key] ?? o.def;
+    for (const v of o.values) {
+      const b = document.createElement('button');
+      b.className = 'lv-pill' + (v === cur ? ' on' : '');
+      b.dataset.opt = `${o.key}.${v}`;
+      b.textContent = v;
+      b.onclick = (e) => { e.stopPropagation(); (settings.gameOpts[game.id] ||= {})[o.key] = v; settings.save(); close(true); };
+      row.appendChild(b);
+    }
+    el.querySelector('.lv-box').appendChild(row);
+  }
   el.onclick = (e) => { if (e.target === el) close(false); };       // a touch outside the box closes it
   uiEl.appendChild(el);
 }
@@ -177,7 +221,7 @@ function openParent() {
   parentOpen = true;
   paused = true;
   openParentScreen(uiEl, {
-    settings, games: GAME_LIST, offline,
+    settings, games: GAME_LIST, offline, voice: ctx.voice,
     onChange: (key) => { if (key === 'volume') audio.setCap(settings.volume); },
     onClose: () => {
       parentOpen = false;
@@ -246,6 +290,7 @@ function frame(now) {
     const dt = Math.min(0.05, raw) * opts.speed;
     ctx.pointers.update(now);
     updateHome(now);
+    updateGear(now);
     gate.update(now);
     current?.update?.(dt);
     ctx.particles.update(dt);

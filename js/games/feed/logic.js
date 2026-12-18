@@ -4,7 +4,8 @@
 // can never be lost off-screen" is a rule that tests can check.
 
 export const LEVELS = [{ name: 'free' }, { name: 'momo asks' }, { name: 'momo counts' }];
-export const COUNT_MAX = 3;       // on 'momo counts' he wants one, two or three foods, and each one is counted aloud
+export const COUNT_MAX = 10;      // on 'momo counts' he wants a few foods and each one is counted aloud; this is the most there are words for
+export const COUNT_DEFAULT = 5;   // how far he counts unless the grown-up chose otherwise (`countMax`)
 export const FOODS = ['apple', 'banana', 'strawberry', 'orange', 'grapes', 'watermelon', 'carrot', 'cucumber',
   'tomato', 'corn', 'bread', 'cheese', 'egg', 'cookie', 'icecream'];
 export const SILLY = ['sock', 'shoe', 'toycar'];
@@ -72,7 +73,8 @@ export function layoutProblems(L = LAYOUT, { gap = 40, min = 120 } = {}) {
  * fixedLevel: a level index, or undefined for auto.
  * Every call (down, move, up, update) returns the list of things that happened.
  */
-export function createFeed(rng, { fixedLevel, layout = LAYOUT, roundsDone = 0 } = {}) {
+export function createFeed(rng, { fixedLevel, layout = LAYOUT, roundsDone = 0, countMax = COUNT_DEFAULT } = {}) {
+  const most = Math.max(1, Math.min(COUNT_MAX, Math.round(countMax) || COUNT_DEFAULT));
   const L = layout;
   const half = FOOD_SIZE / 2;
   const lo = { x: L.margin + half, y: L.margin + half }, hi = { x: L.W - L.margin - half, y: L.H - L.margin - half };
@@ -129,7 +131,7 @@ export function createFeed(rng, { fixedLevel, layout = LAYOUT, roundsDone = 0 } 
     s.phase = 'play';
     s.items = []; s.pending = [];
     s.eaten = 0; s.misses = 0; s.request = null; s.idle = 0;
-    s.goal = s.level === 2 ? rng.int(1, COUNT_MAX) : GOAL;
+    s.goal = s.level === 2 ? rng.int(1, most) : GOAL;
     s.choices = s.level === 1 && s.askRounds < 1 ? 2 : 3;
     s.sillyDone = !(s.level === 0 || s.choices === 3);
     s.sillyAt = rng.int(1, 3);

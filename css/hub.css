@@ -36,6 +36,8 @@
 .parent .row > label { width: 240px; color: #c9d2ff; }
 .parent button { font: inherit; color: #fff; background: #3b4270; border: 2px solid #5a64a8; border-radius: 14px;
   padding: 10px 22px; min-width: 96px; }
+.parent .slide { width: 420px; height: 44px; accent-color: #4a9df0; touch-action: none; }
+.parent .val { width: 76px; font-variant-numeric: tabular-nums; }
 .parent button.on { background: #4a9df0; border-color: #bfe0ff; }
 .parent button.danger { background: #8d3040; border-color: #d96a7c; }
 .parent .close { position: absolute; right: 44px; top: 36px; font-size: 24px; }
@@ -78,6 +80,13 @@
 /* options button (top right in a game) and the sheet of level cards it opens */
 .opt { position: absolute; left: 1092px; top: 14px; width: 72px; height: 72px; display: none; }
 .opt.on { display: block; }
+/* grown-ups button on the menu: hold to open */
+.gear { position: absolute; left: 1092px; top: 14px; width: 72px; height: 72px; display: none; opacity: .75; }
+.gear.on { display: block; }
+.gear svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gear .ring { fill: none; stroke: var(--green); stroke-width: 8; stroke-linecap: round;
+  stroke-dasharray: 239; stroke-dashoffset: 239; transform: rotate(-90deg); transform-origin: 40px 40px; }
+.gear.wobble { animation: wobble .45s ease-in-out; }
 .opt svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lv { position: absolute; inset: 0; z-index: 40; pointer-events: auto; background: rgba(32, 36, 58, .8); display: flex; align-items: center; justify-content: center;
   font-family: -apple-system, system-ui, sans-serif; color: var(--ink); }
@@ -89,6 +98,10 @@
 .lv-card { width: 180px; min-height: 190px; padding: 16px 10px 12px; border-radius: 26px; border: 5px solid var(--ink); background: #fff; color: var(--ink);
   font: 600 21px/1.2 -apple-system, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
 .lv-card.on { background: #cfe9ff; box-shadow: 0 0 0 6px #4a9df0; }
+.lv-opt { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 26px; font-size: 30px; font-weight: 700; }
+.lv-opt-name { margin-right: 10px; }
+.lv-pill { font: inherit; min-width: 84px; height: 72px; border-radius: 36px; border: 5px solid var(--ink); background: #fff; color: var(--ink); }
+.lv-pill.on { background: #cfe9ff; box-shadow: 0 0 0 6px #4a9df0; }
 .lv-steps { display: flex; align-items: flex-end; gap: 7px; height: 70px; }
 .lv-steps i { width: 20px; border-radius: 6px; border: 4px solid var(--ink); background: #fff; box-sizing: border-box; }
 .lv-steps i.on { background: #ff9838; }

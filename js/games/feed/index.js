@@ -1,5 +1,5 @@
 // Feed Momo. Drag (or tap) food from the picnic blanket into Momo's mouth.
-import { createFeed, LEVELS, FOODS, SILLY, LAYOUT, GOAL } from './logic.js';
+import { createFeed, LEVELS, FOODS, SILLY, LAYOUT, GOAL, COUNT_DEFAULT } from './logic.js';
 import { MOMO, momoSvg, sceneSvg, bubbleSvg, burpSvg, CARD_HTML } from './momo.js';
 
 const UNIT = MOMO.size / 200;                                    // one Momo drawing unit in stage units
@@ -56,6 +56,7 @@ export default {
   title: 'Feed Momo',
   nameLine: 'hub.feed',
   levels: LEVELS.map((l) => l.name),
+  options: [{ key: 'countMax', label: 'Count up to', values: [3, 5, 7, 10], def: COUNT_DEFAULT }],     // shown on the options sheet and the grown-ups' screen
   card: { color: '#b9eaa5', html: CARD_HTML },
 
   async mount(root, ctx) {
@@ -71,6 +72,7 @@ export default {
     this.fx = makeFx(ctx.sfx, (fn, ms) => this.later(fn, ms));
     const set = ctx.opts.level ?? ctx.settings.difficulty?.feed;
     this.fixedLevel = Number.isInteger(set) ? Math.max(0, Math.min(LEVELS.length - 1, set)) : undefined;
+    this.countMax = ctx.settings.gameOpts?.feed?.countMax ?? COUNT_DEFAULT;
 
     const el = div('feed');
     this.bg = div('fd-bg', sceneSvg(LAYOUT.slots));
@@ -103,10 +105,10 @@ export default {
     ]);
     if (!this.alive) return;
     ctx.voice.preload(['momo.yum', 'momo.full', 'momo.bleh', ...FOODS.map((id) => `name.${id}`), ...FOODS.map((id) => `momo.wants.${id}`),
-      'count.1', 'count.2', 'count.3', 'momo.count.1', 'momo.count.2', 'momo.count.3']);
+      ...Array.from({ length: this.countMax }, (_, i) => [`count.${i + 1}`, `momo.count.${i + 1}`]).flat()]);
 
     root.replaceChildren(el);
-    this.game = createFeed(ctx.rng, { fixedLevel: this.fixedLevel });
+    this.game = createFeed(ctx.rng, { fixedLevel: this.fixedLevel, countMax: this.countMax });
     this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.down(p.id, p.x, p.y)));
     this.offMove = ctx.pointers.on('move', (p) => this.handle(this.game.move(p.id, p.x, p.y)));
     this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
@@ -202,7 +204,7 @@ export default {
           this.grow(0);
           this.dots?.remove(); this.dots = null;
           if (e.level === 2) {                              // "Two, please!" and as many empty dots
-            this.dots = div('fd-dots');
+            this.dots = div('fd-dots' + (e.goal > 5 ? ' is-many' : ''));
             for (let i = 0; i < e.goal; i++) this.dots.appendChild(div('fd-dot'));
             this.el.appendChild(this.dots);
             this.later(() => { if (this.game?.state.phase === 'play') ctx.voice.say(`momo.count.${e.goal}`); }, 900);

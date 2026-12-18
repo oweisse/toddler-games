@@ -23,7 +23,7 @@ export function createParentGate(pointers, uiEl, onOpen) {
   };
 }
 
-export function openParentScreen(uiEl, { settings, games, offline, onClose, onChange }) {
+export function openParentScreen(uiEl, { settings, games, offline, voice, onClose, onChange }) {
   const el = document.createElement('div');
   el.className = 'parent';
   const choice = (label, key, options, get, set) => {
@@ -58,7 +58,20 @@ export function openParentScreen(uiEl, { settings, games, offline, onClose, onCh
   };
   el.appendChild(head('All games:'));
   el.appendChild(choice('Language', 'lang', [['en', 'English'], ['he', 'עברית']], () => settings.lang, (v) => { settings.lang = v; }));
-  el.appendChild(choice('Speaking speed', 'speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], () => settings.speed, (v) => { settings.speed = v; }));
+  // Speaking speed: a slider per language. Letting go plays a line at the new speed.
+  for (const [lang, name] of [['en', 'English'], ['he', 'עברית']]) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<label>Speaking speed: ${name}</label><input type="range" class="slide" min="0.5" max="2" step="0.05" data-key="speed.${lang}"><span class="val"></span><button class="try">▶</button>`;
+    const slide = row.querySelector('input'), val = row.querySelector('.val');
+    const show = () => { val.textContent = '×' + (+slide.value).toFixed(2); };
+    const hear = () => voice?.sample('says.cow', lang);
+    slide.value = settings.speed[lang]; show();
+    slide.oninput = () => { settings.speed[lang] = +slide.value; show(); };
+    slide.onchange = () => { settings.save(); onChange?.('speed.' + lang, +slide.value); hear(); };
+    row.querySelector('.try').onclick = hear;
+    el.appendChild(row);
+  }
   el.appendChild(choice('Volume limit', 'volume', [['quiet', 'Quiet'], ['normal', 'Normal'], ['loud', 'Loud']], () => settings.volume, (v) => { settings.volume = v; }));
   el.appendChild(choice('Spoken words', 'voice', [[true, 'On'], [false, 'Off']], () => settings.voice, (v) => { settings.voice = v; }));
   for (const g of games) {
@@ -70,6 +83,11 @@ export function openParentScreen(uiEl, { settings, games, offline, onClose, onCh
       el.appendChild(choice('Difficulty', `level.${g.id}`, [['auto', 'Auto'], ...g.levels.map((n, i) => [i, n])],
         () => settings.difficulty[g.id] ?? 'auto',
         (v) => { settings.difficulty[g.id] = v; }));
+    }
+    for (const o of g.options || []) {
+      el.appendChild(choice(o.label, `opt.${g.id}.${o.key}`, o.values.map((v) => [v, String(v)]),
+        () => settings.gameOpts[g.id]?.[o.key] ?? o.def,
+        (v) => { (settings.gameOpts[g.id] ||= {})[o.key] = v; }));
     }
   }
   el.appendChild(head('All games:'));

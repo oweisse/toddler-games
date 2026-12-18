@@ -2,6 +2,8 @@
 // Clips are fetched as plain files and decoded (never <audio> tags), which keeps
 // them working from the service worker cache.
 
+import { stretch, clampRate } from './stretch.js';
+
 const CAPS = { quiet: 0.35, normal: 0.7, loud: 1.0 };
 const MAX_FX = 12;
 
@@ -9,6 +11,7 @@ export function createAudio() {
   let ctx = null, master, limiter;
   const groups = {};
   const buffers = new Map();   // url -> AudioBuffer | null (missing)
+  const paced = new Map();     // url@rate -> the same clip at another speaking speed
   const liveFx = [];
   let voiceNode = null;
 
@@ -72,10 +75,26 @@ export function createAudio() {
   }
 
   /** Speak one clip. A new line replaces the one playing. Returns false if the clip is missing, else its length in seconds. */
-  async function speak(url) {
+  /** The clip at another speed, same pitch. Made once per speed and kept. */
+  function atRate(url, buf, rate) {
+    rate = Math.round(clampRate(rate) * 20) / 20;
+    if (rate === 1) return buf;
+    const key = `${url}@${rate}`;
+    if (!paced.has(key)) {
+      if (paced.size > 400) paced.clear();                 // the grown-up tried many speeds
+      const out = stretch(buf.getChannelData(0), buf.sampleRate, rate);
+      const b = ctx.createBuffer(1, out.length, buf.sampleRate);
+      b.getChannelData(0).set(out);
+      paced.set(key, b);
+    }
+    return paced.get(key);
+  }
+
+  async function speak(url, rate = 1) {
     if (!ctx) return false;
-    const buf = await load(url);
-    if (!buf) return false;
+    const raw = await load(url);
+    if (!raw) return false;
+    const buf = atRate(url, raw, rate);
     voiceNode?.stopSoft();
     voiceNode = play(buf, { group: 'voice' });
     if (groups.music) {
