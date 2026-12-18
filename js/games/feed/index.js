@@ -102,7 +102,8 @@ export default {
       new Promise((ok) => setTimeout(ok, 700)),
     ]);
     if (!this.alive) return;
-    ctx.voice.preload(['momo.yum', 'momo.full', 'momo.bleh', ...FOODS.map((id) => `name.${id}`), ...FOODS.map((id) => `momo.wants.${id}`)]);
+    ctx.voice.preload(['momo.yum', 'momo.full', 'momo.bleh', ...FOODS.map((id) => `name.${id}`), ...FOODS.map((id) => `momo.wants.${id}`),
+      'count.1', 'count.2', 'count.3', 'momo.count.1', 'momo.count.2', 'momo.count.3']);
 
     root.replaceChildren(el);
     this.game = createFeed(ctx.rng, { fixedLevel: this.fixedLevel });
@@ -199,6 +200,13 @@ export default {
           this.momo.classList.remove('is-full', 'is-dance', 'is-open');
           this.bubble.classList.remove('is-show');
           this.grow(0);
+          this.dots?.remove(); this.dots = null;
+          if (e.level === 2) {                              // "Two, please!" and as many empty dots
+            this.dots = div('fd-dots');
+            for (let i = 0; i < e.goal; i++) this.dots.appendChild(div('fd-dot'));
+            this.el.appendChild(this.dots);
+            this.later(() => { if (this.game?.state.phase === 'play') ctx.voice.say(`momo.count.${e.goal}`); }, 900);
+          }
           // Tummy rumbles, then the mouth opens.
           fx.rumble();
           this.pose('is-rumble', 800);
@@ -239,7 +247,11 @@ export default {
           this.grow(e.n);
           ctx.particles.burst(MOUTH.x, MOUTH.y, { kind: 'drops', count: 12, colors: CRUMBS, speed: 300, size: 14 });
           this.later(() => ctx.particles.burst(MOUTH.x, MOUTH.y, { kind: 'drops', count: 8, colors: CRUMBS, speed: 260, size: 12 }), 300);
-          this.sayYum(e.item.kind);
+          if (e.counted) {                                  // counting round: the number, aloud, and a dot fills
+            this.voiceSeq++;
+            ctx.voice.say(`count.${e.n}`);
+            this.dots?.children[e.n - 1]?.classList.add('is-on');
+          } else this.sayYum(e.item.kind);
           if (e.asked) {                                    // the food Momo asked for: extra celebration
             fx.right();
             this.bubble.classList.remove('is-show');
@@ -360,7 +372,7 @@ export default {
   debugInfo() {
     const s = this.game?.state;
     if (!s) return 'feed';
-    return `feed: ${LEVELS[s.level].name} round ${s.rounds} ${s.phase}\neaten ${s.eaten}/${GOAL} wants ${s.request || '-'} misses ${s.misses}\n`
+    return `feed: ${LEVELS[s.level].name} round ${s.rounds} ${s.phase}\neaten ${s.eaten}/${s.goal} wants ${s.request || '-'} misses ${s.misses}\n`
       + s.items.map((it) => `${it.kind}:${it.state}${it.hops ? ' h' + it.hops : ''}`).join(' ');
   },
 };

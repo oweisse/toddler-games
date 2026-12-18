@@ -94,3 +94,8 @@
 
 /* debug (?debug=1): the mouth's hit area */
 .feed .fd-zone { position: absolute; border: 2px dashed rgba(255,0,0,.7); }
+
+/* counting round: one dot per food Momo wants */
+.feed .fd-dots { position: absolute; left: 0; right: 0; top: 34px; display: flex; justify-content: center; gap: 26px; z-index: 6; pointer-events: none; }
+.feed .fd-dot { width: 74px; height: 74px; border-radius: 50%; border: 7px solid #3b2a20; background: rgba(255,255,255,.75); transition: background .2s, transform .25s; }
+.feed .fd-dot.is-on { background: #5cc46a; transform: scale(1.18); }

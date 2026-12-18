@@ -39,6 +39,7 @@ let nextSong = 0;   // tunes take turns, also across visits to the game
 
 export default {
   id: 'band',
+  optionsAt: { x: 956, y: 14 },      // the song button has the top right corner
   title: 'Animal Band',
   nameLine: 'hub.band',
   levels: LEVELS.map((l) => l.name),

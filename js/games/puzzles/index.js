@@ -79,6 +79,7 @@ function saveLevel(level) {
 
 export default {
   id: 'puzzles',
+  ownChooser: true,      // it has its own picture chooser on the board
   title: 'Chunky Puzzles',
   nameLine: 'hub.puzzles',
   levels: LEVELS.map((l) => l.name),

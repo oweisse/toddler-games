@@ -3,7 +3,8 @@
 // The logic owns every food's position (its centre, in stage units), so "a food
 // can never be lost off-screen" is a rule that tests can check.
 
-export const LEVELS = [{ name: 'free' }, { name: 'momo asks' }];
+export const LEVELS = [{ name: 'free' }, { name: 'momo asks' }, { name: 'momo counts' }];
+export const COUNT_MAX = 3;       // on 'momo counts' he wants one, two or three foods, and each one is counted aloud
 export const FOODS = ['apple', 'banana', 'strawberry', 'orange', 'grapes', 'watermelon', 'carrot', 'cucumber',
   'tomato', 'corn', 'bread', 'cheese', 'egg', 'cookie', 'icecream'];
 export const SILLY = ['sock', 'shoe', 'toycar'];
@@ -36,7 +37,8 @@ export const LAYOUT = {
 /** Which level to play. `fixed` is a level index (from the parent screen or ?level=), anything else means auto. */
 export function levelFor(fixed, roundsDone) {
   if (Number.isInteger(fixed)) return Math.max(0, Math.min(LEVELS.length - 1, fixed));
-  return roundsDone >= AUTO_ASK_AFTER ? 1 : 0;
+  if (roundsDone < AUTO_ASK_AFTER) return 0;
+  return (roundsDone - AUTO_ASK_AFTER) % 3 === 2 ? 2 : 1;       // every third round after that is a counting round
 }
 
 const zonesOf = ({ W, H }) => ({
@@ -78,7 +80,7 @@ export function createFeed(rng, { fixedLevel, layout = LAYOUT, roundsDone = 0 } 
   const s = {
     level: 0, phase: 'play',          // play -> full -> play ...
     items: [], pending: [],           // foods on the stage; spawns that are on their way
-    eaten: 0, rounds: roundsDone, askRounds: 0, choices: 3,
+    eaten: 0, goal: GOAL, rounds: roundsDone, askRounds: 0, choices: 3,
     request: null, misses: 0, askIn: 0, fullT: 0,
     sillyAt: 1, sillyDone: false, idle: 0, time: 0, nextId: 1, bag: [], lastAsk: null,
   };
@@ -127,11 +129,12 @@ export function createFeed(rng, { fixedLevel, layout = LAYOUT, roundsDone = 0 } 
     s.phase = 'play';
     s.items = []; s.pending = [];
     s.eaten = 0; s.misses = 0; s.request = null; s.idle = 0;
+    s.goal = s.level === 2 ? rng.int(1, COUNT_MAX) : GOAL;
     s.choices = s.level === 1 && s.askRounds < 1 ? 2 : 3;
     s.sillyDone = !(s.level === 0 || s.choices === 3);
     s.sillyAt = rng.int(1, 3);
     s.askIn = s.level === 1 ? FIRST_ASK : 0;
-    ev.push({ type: 'round', level: s.level, round: s.rounds });
+    ev.push({ type: 'round', level: s.level, round: s.rounds, goal: s.goal });
     const slots = s.choices === 2 ? [1, 2] : [0, 1, 2];
     for (const slot of slots) spawn(slot);
   }
@@ -171,8 +174,8 @@ export function createFeed(rng, { fixedLevel, layout = LAYOUT, roundsDone = 0 } 
     }
     s.items.splice(s.items.indexOf(it), 1);
     s.eaten++;
-    ev.push({ type: 'eat', item: it, n: s.eaten, asked: s.level === 1 });
-    if (s.eaten >= GOAL) {
+    ev.push({ type: 'eat', item: it, n: s.eaten, asked: s.level === 1, counted: s.level === 2 });
+    if (s.eaten >= s.goal) {
       s.phase = 'full'; s.fullT = FULL_TIME; s.request = null; s.pending = [];
       ev.push({ type: 'clear', items: s.items.slice() });
       s.items = [];

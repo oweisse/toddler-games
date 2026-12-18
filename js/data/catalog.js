@@ -8,6 +8,10 @@ const food = (id, extra = {}) => ({
   kind: 'food', group: 'food', svg: `assets/svg/food/${id}.svg`, img: null,
   hit: { w: 190, h: 190 }, name: `name.${id}`, ...extra,
 });
+const thing = (id, extra = {}) => ({
+  kind: 'thing', group: 'things', svg: `assets/svg/things/${id}.svg`, img: null,
+  hit: { w: 190, h: 190 }, name: `name.${id}`, ...extra,
+});
 const vehicle = (id, extra = {}) => ({
   kind: 'vehicle', group: 'vehicles', svg: `assets/svg/vehicles/${id}.svg`, img: null,
   hit: { w: 240, h: 200 }, fx: `fx.${id}`, name: `name.${id}`, says: `says.${id}`, ...extra,
@@ -59,6 +63,28 @@ export const CATALOG = {
   sock: food('sock', { kind: 'silly', name: null }),
   shoe: food('shoe', { kind: 'silly', name: null }),
   toycar: food('toycar', { kind: 'silly', name: null }),
+
+  // everyday things (shadow puzzles)
+  cup: thing('cup'),
+  spoon: thing('spoon'),
+  ball: thing('ball'),
+  hat: thing('hat'),
+
+  // baby animals (Moms and Babies); `mom` is the grown-up it belongs to
+  calf: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/calf.svg', img: null, name: 'baby.calf', mom: 'cow' },
+  lamb: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/lamb.svg', img: null, name: 'baby.lamb', mom: 'sheep' },
+  piglet: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/piglet.svg', img: null, name: 'baby.piglet', mom: 'pig' },
+  duckling: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/duckling.svg', img: null, name: 'baby.duckling', mom: 'duck' },
+  puppy: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/puppy.svg', img: null, name: 'baby.puppy', mom: 'dog' },
+  kitten: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/kitten.svg', img: null, name: 'baby.kitten', mom: 'cat' },
+  foal: { kind: 'baby', group: 'babies', svg: 'assets/svg/babies/foal.svg', img: null, name: 'baby.foal', mom: 'horse' },
+
+  // sea animals (Sorting: farm and sea)
+  fish: { kind: 'sea', group: 'sea', svg: 'assets/svg/sea/fish.svg', img: null, name: 'name.fish' },
+  crab: { kind: 'sea', group: 'sea', svg: 'assets/svg/sea/crab.svg', img: null, name: 'name.crab' },
+  whale: { kind: 'sea', group: 'sea', svg: 'assets/svg/sea/whale.svg', img: null, name: 'name.whale' },
+  octopus: { kind: 'sea', group: 'sea', svg: 'assets/svg/sea/octopus.svg', img: null, name: 'name.octopus' },
+  turtle: { kind: 'sea', group: 'sea', svg: 'assets/svg/sea/turtle.svg', img: null, name: 'name.turtle' },
 };
 
 export const idsOfKind = (...kinds) => Object.keys(CATALOG).filter((id) => kinds.includes(CATALOG[id].kind));

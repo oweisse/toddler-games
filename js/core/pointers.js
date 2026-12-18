@@ -37,7 +37,7 @@ export function createPointers(target, { debug = false, debugLayer = null } = {}
   }
 
   target.addEventListener('pointerdown', (e) => {
-    if (e.target.closest?.('.parent')) return;   // the grown-ups' screen uses normal buttons
+    if (e.target.closest?.('.parent, .lv')) return;   // the grown-ups' screen and the options sheet use normal buttons
     const { x, y } = toStage(e.clientX, e.clientY);
     if (debug && e.shiftKey) return toggleFake(x, y);
     try { target.setPointerCapture(e.pointerId); } catch {}

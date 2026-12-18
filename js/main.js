@@ -19,8 +19,12 @@ import puzzles from './games/puzzles/index.js';
 import wheels from './games/wheels/index.js';
 import band from './games/band/index.js';
 import feed from './games/feed/index.js';
+import where from './games/where/index.js';
+import sort from './games/sort/index.js';
+import babies from './games/babies/index.js';
+import dress from './games/dress/index.js';
 
-const GAME_LIST = [pop, sounds, peekaboo, feed, paint, band, wheels, puzzles];                       // menu order; fixed so the child learns it
+const GAME_LIST = [pop, sounds, peekaboo, feed, paint, band, wheels, puzzles, where, sort, babies, dress];                       // menu order; fixed so the child learns it
 const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
 const q = new URLSearchParams(location.search);
 const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);
@@ -74,6 +78,9 @@ async function startGame(id) {
   await game.mount(gameEl, ctx);
   current = game;
   homeEl.classList.toggle('on', game.id !== 'hub');
+  optEl.classList.toggle('on', hasOptions(game));
+  Object.assign(OPT, game.optionsAt || OPT_HOME);
+  optEl.style.left = OPT.x + 'px'; optEl.style.top = OPT.y + 'px';
   fsShow(game.id === 'hub');
   switching = false;
 }
@@ -95,8 +102,57 @@ const setRing = (k) => { ring.style.strokeDashoffset = 327 * (1 - k); };
 ctx.pointers.setGuard((p) => {
   const on = homeEl.classList.contains('on');
   const inside = p.x >= HOME.x - HOME.pad && p.x <= HOME.x + HOME.size + HOME.pad && p.y >= HOME.y - HOME.pad && p.y <= HOME.y + HOME.size + HOME.pad;
-  return on && inside ? 'home' : null;
+  if (on && inside) return 'home';
+  const o = optEl.classList.contains('on') && p.x >= OPT.x - OPT.pad && p.x <= OPT.x + OPT.size + OPT.pad && p.y >= OPT.y - OPT.pad && p.y <= OPT.y + OPT.size + OPT.pad;
+  return o ? 'opts' : null;
 });
+
+// --- Options button (top right, in every game with levels): opens a sheet of level cards.
+// It is the same setting as "Difficulty" on the grown-ups' screen, only easier to find.
+const OPT_HOME = { x: 1180 - 16 - 72, y: 14 };       // a game may move it with `optionsAt: { x, y }`
+const OPT = { ...OPT_HOME, size: 72, pad: 8 };
+const hasOptions = (game) => !!game.levels && !game.ownChooser && game.id !== 'hub';
+const optEl = document.createElement('div');
+optEl.className = 'opt';
+optEl.innerHTML = `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fff" stroke="#3b2a20" stroke-width="5"/>
+  <rect x="21" y="21" width="16" height="16" rx="4" fill="#ef5350"/><rect x="43" y="21" width="16" height="16" rx="4" fill="#ffd23f"/>
+  <rect x="21" y="43" width="16" height="16" rx="4" fill="#5cc46a"/><rect x="43" y="43" width="16" height="16" rx="4" fill="#4a9df0"/></svg>`;
+uiEl.appendChild(optEl);
+let optDown = null, optOpen = false;
+ctx.pointers.on('uidown', (p) => { if (p.ui === 'opts') optDown = p.id; });
+ctx.pointers.on('uiup', (p) => { if (optDown === p.id) { optDown = null; if (p.ui === 'opts') openOptions(); } });
+function openOptions() {
+  const game = current;
+  if (optOpen || parentOpen || !game || !hasOptions(game)) return;
+  optOpen = true;
+  paused = true;
+  ctx.sfx.tick();
+  const now = Number.isInteger(settings.difficulty[game.id]) ? settings.difficulty[game.id] : 'auto';
+  const n = game.levels.length;
+  const el = document.createElement('div');
+  el.className = 'lv';
+  const steps = (k) => `<span class="lv-steps">${game.levels.map((_, i) => `<i class="${i <= k ? 'on' : ''}" style="height:${18 + (i + 1) * (46 / n)}px"></i>`).join('')}</span>`;
+  const auto = `<span class="lv-auto"><svg viewBox="0 0 80 80" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M62 40 A22 22 0 1 1 52 21"/><path d="M50 8 L54 22 L40 26"/></svg></span>`;
+  el.innerHTML = `<div class="lv-box"><div class="lv-head"><span class="pic" style="background:${game.card.color}">${game.card.html}</span><span class="lv-title"></span></div><div class="lv-cards"></div></div>`;
+  el.querySelector('.lv-title').textContent = game.title;
+  const cards = el.querySelector('.lv-cards');
+  const close = (restart) => {
+    el.remove();
+    optOpen = false; paused = false; last = performance.now();
+    if (restart) startGame(game.id);
+  };
+  for (const [value, name, pic] of [['auto', 'Auto: gets harder by itself', auto], ...game.levels.map((name, i) => [i, name, steps(i)])]) {
+    const b = document.createElement('button');
+    b.className = 'lv-card' + (value === now ? ' on' : '');
+    b.dataset.level = value;
+    b.innerHTML = pic + '<span class="lv-name"></span>';
+    b.querySelector('.lv-name').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    b.onclick = (e) => { e.stopPropagation(); settings.difficulty[game.id] = value; settings.save(); close(true); };
+    cards.appendChild(b);
+  }
+  el.onclick = (e) => { if (e.target === el) close(false); };       // a touch outside the box closes it
+  uiEl.appendChild(el);
+}
 ctx.pointers.on('uidown', (p) => { if (p.ui === 'home' && !homeHold) homeHold = { id: p.id, at: performance.now() }; });
 ctx.pointers.on('uiup', (p) => {
   if (!homeHold || homeHold.id !== p.id) return;
@@ -217,7 +273,7 @@ if (opts.debug) {
     const n = Number(e.key);
     if (n >= 1 && n <= GAME_LIST.length) startGame(GAME_LIST[n - 1].id);
   });
-  window.__tgh = { ctx, get current() { return current; }, startGame, openParent };
+  window.__tgh = { ctx, get current() { return current; }, startGame, openParent, openOptions };
 }
 
 showStart();

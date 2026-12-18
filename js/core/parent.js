@@ -47,21 +47,32 @@ export function openParentScreen(uiEl, { settings, games, offline, onClose, onCh
   };
 
   el.innerHTML = '<h1>For grown-ups</h1>';
+  const head = (text, card) => {
+    const h = document.createElement('div');
+    h.className = 'sect';
+    if (card) h.innerHTML = `<span class="pic" style="background:${card.color}">${card.html}</span>`;
+    const t = document.createElement('span');
+    t.textContent = text;
+    h.appendChild(t);
+    return h;
+  };
+  el.appendChild(head('All games:'));
   el.appendChild(choice('Language', 'lang', [['en', 'English'], ['he', 'עברית']], () => settings.lang, (v) => { settings.lang = v; }));
   el.appendChild(choice('Speaking speed', 'speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], () => settings.speed, (v) => { settings.speed = v; }));
   el.appendChild(choice('Volume limit', 'volume', [['quiet', 'Quiet'], ['normal', 'Normal'], ['loud', 'Loud']], () => settings.volume, (v) => { settings.volume = v; }));
   el.appendChild(choice('Spoken words', 'voice', [[true, 'On'], [false, 'Off']], () => settings.voice, (v) => { settings.voice = v; }));
   for (const g of games) {
-    const title = g.title || g.id;
-    el.appendChild(choice(`${title}: show`, `show.${g.id}`, [[true, 'Shown'], [false, 'Hidden']],
+    el.appendChild(head(/[!?]$/.test(g.title || '') ? g.title : `${g.title || g.id}:`, g.card));          // the game's own menu picture, so it is clear whose settings these are
+    el.appendChild(choice('On the menu', `show.${g.id}`, [[true, 'Shown'], [false, 'Hidden']],
       () => !settings.hidden.includes(g.id),
       (v) => { settings.hidden = settings.hidden.filter((id) => id !== g.id); if (!v) settings.hidden.push(g.id); }));
     if (g.levels) {
-      el.appendChild(choice(`${title}: difficulty`, `level.${g.id}`, [['auto', 'Auto'], ...g.levels.map((n, i) => [i, n])],
+      el.appendChild(choice('Difficulty', `level.${g.id}`, [['auto', 'Auto'], ...g.levels.map((n, i) => [i, n])],
         () => settings.difficulty[g.id] ?? 'auto',
         (v) => { settings.difficulty[g.id] = v; }));
     }
   }
+  el.appendChild(head('All games:'));
   const row = document.createElement('div');
   row.className = 'row';
   row.innerHTML = '<label>Start over</label>';
