@@ -26,6 +26,9 @@
 /* "Who is it?": a soft spotlight so the three choices stand out. */
 .sounds .spot { background: radial-gradient(ellipse 620px 330px at 50% 44%, transparent 60%, rgba(40,30,80,.45) 100%); }
 .sounds.quiz .spot { opacity: 1; }
+.sounds .replay { position: absolute; z-index: 6; opacity: 0; pointer-events: none; transform: scale(.7); transition: opacity .25s, transform .25s; filter: drop-shadow(0 6px 0 rgba(59,42,32,.22)); }
+.sounds .replay svg { width: 100%; height: 100%; display: block; }
+.sounds.quiz .replay { opacity: 1; transform: scale(1); }
 
 .sounds .tile { position: absolute; will-change: transform; }
 .sounds .tile .plate { position: absolute; inset: 0; border-radius: 48px; border: 6px solid var(--ink);

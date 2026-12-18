@@ -9,7 +9,7 @@ import { createArt } from './core/art.js';
 import { makeRng } from './core/rng.js';
 import { loadSettings } from './core/settings.js';
 import { createHub } from './hub/hub.js';
-import { createParentGate, openParentScreen } from './core/parent.js';
+import { createParentGate, openParentScreen, levelLabel, gameTitle, optLabel } from './core/parent.js';
 import { initOffline } from './core/offline.js';
 import pop from './games/pop/index.js';
 import sounds from './games/sounds/index.js';
@@ -160,26 +160,29 @@ function openOptions() {
   optOpen = true;
   paused = true;
   ctx.sfx.tick();
+  const lang = settings.lang === 'he' ? 'he' : 'en';
   const now = Number.isInteger(settings.difficulty[game.id]) ? settings.difficulty[game.id] : 'auto';
   const n = game.levels.length;
   const el = document.createElement('div');
   el.className = 'lv';
+  el.dir = lang === 'he' ? 'rtl' : 'ltr';
   const steps = (k) => `<span class="lv-steps">${game.levels.map((_, i) => `<i class="${i <= k ? 'on' : ''}" style="height:${18 + (i + 1) * (46 / n)}px"></i>`).join('')}</span>`;
   const auto = `<span class="lv-auto"><svg viewBox="0 0 80 80" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M62 40 A22 22 0 1 1 52 21"/><path d="M50 8 L54 22 L40 26"/></svg></span>`;
   el.innerHTML = `<div class="lv-box"><div class="lv-head"><span class="pic" style="background:${game.card.color}">${game.card.html}</span><span class="lv-title"></span></div><div class="lv-cards"></div></div>`;
-  el.querySelector('.lv-title').textContent = game.title;
+  el.querySelector('.lv-title').textContent = gameTitle(game, lang);
   const cards = el.querySelector('.lv-cards');
   const close = (restart) => {
     el.remove();
     optOpen = false; paused = false; last = performance.now();
     if (restart) startGame(game.id);
   };
-  for (const [value, name, pic] of [['auto', 'Auto: gets harder by itself', auto], ...game.levels.map((name, i) => [i, name, steps(i)])]) {
+  const autoName = lang === 'he' ? 'אוטומטי: עולה ברמה לבד' : 'Auto: gets harder by itself';
+  for (const [value, name, pic] of [['auto', autoName, auto], ...game.levels.map((name, i) => [i, levelLabel(name, lang), steps(i)])]) {
     const b = document.createElement('button');
     b.className = 'lv-card' + (value === now ? ' on' : '');
     b.dataset.level = value;
     b.innerHTML = pic + '<span class="lv-name"></span>';
-    b.querySelector('.lv-name').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    b.querySelector('.lv-name').textContent = lang === 'he' ? name : name.charAt(0).toUpperCase() + name.slice(1);
     b.onclick = (e) => { e.stopPropagation(); settings.difficulty[game.id] = value; settings.save(); close(true); };
     cards.appendChild(b);
   }
@@ -187,7 +190,7 @@ function openOptions() {
     const row = document.createElement('div');
     row.className = 'lv-opt';
     row.innerHTML = '<span class="lv-opt-name"></span>';
-    row.querySelector('span').textContent = o.label;
+    row.querySelector('span').textContent = optLabel(o.label, lang);
     const cur = settings.gameOpts[game.id]?.[o.key] ?? o.def;
     for (const v of o.values) {
       const b = document.createElement('button');

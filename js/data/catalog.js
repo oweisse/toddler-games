@@ -44,6 +44,8 @@ export const CATALOG = {
   airplane: vehicle('airplane'),
   digger: vehicle('digger'),
   tractor: vehicle('tractor'),
+  bus: { kind: 'wheels', group: 'vehicles', svg: 'assets/svg/wheels/bus.svg', img: null },
+  garbagetruck: { kind: 'wheels', group: 'vehicles', svg: 'assets/svg/wheels/garbagetruck.svg', img: null },
 
   apple: food('apple'),
   banana: food('banana'),

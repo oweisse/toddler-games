@@ -62,6 +62,10 @@ const ZZ_SVG = `<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-w
 const SUN_SVG = `<svg viewBox="0 0 110 110"><g stroke="#ffb400" stroke-width="7" stroke-linecap="round"><path d="M55 4 V16 M55 94 V106 M4 55 H16 M94 55 H106 M19 19 L27 27 M83 83 L91 91 M19 91 L27 83 M83 27 L91 19"/></g>
   <circle cx="55" cy="55" r="30" fill="#ffd23f" stroke="#3b2a20" stroke-width="5"/></svg>`;
 const MOON_SVG = `<svg viewBox="0 0 110 110"><path d="M70 14 A44 44 0 1 0 98 76 A36 36 0 0 1 70 14 Z" fill="#fff3b8" stroke="#3b2a20" stroke-width="5" stroke-linejoin="round"/></svg>`;
+const SPEAKER = { x: 590, y: 82, r: 44 };
+const SPEAKER_SVG = `<svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="41" fill="#fff" stroke="#3b2a20" stroke-width="6"/>
+  <path d="M25 38 H37 L51 25 V67 L37 54 H25 Z" fill="#4a9df0" stroke="#3b2a20" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M59 35 Q67 46 59 57 M66 28 Q78 46 66 64" fill="none" stroke="#3b2a20" stroke-width="5.5" stroke-linecap="round"/></svg>`;
 
 export default {
   id: 'sounds',
@@ -105,9 +109,11 @@ export default {
     el.className = 'sounds';
     el.innerHTML = `<div class="bg farm"></div><div class="bg zoo"></div><div class="bg vehicles"></div>
       <div class="sky"></div><div class="sun">${SUN_SVG}</div><div class="moon">${MOON_SVG}</div>
-      <div class="spot"></div><div class="tiles"></div><div class="tabs"></div>`;
+      <div class="spot"></div><div class="tiles"></div><div class="tabs"></div>
+      <div class="replay" style="left:${SPEAKER.x - SPEAKER.r}px;top:${SPEAKER.y - SPEAKER.r}px;width:${SPEAKER.r * 2}px;height:${SPEAKER.r * 2}px">${SPEAKER_SVG}</div>`;
     root.appendChild(el);
     this.el = el;
+    this.replayEl = el.querySelector('.replay');
     this.tilesEl = el.querySelector('.tiles');
     this.tabs = tabRects().map((r, i) => {
       const tab = document.createElement('div');
@@ -120,7 +126,14 @@ export default {
     this.showPage(this.game.state.page);
     this.buildTiles(this.game.state.tiles);
 
-    this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.tap(p.x, p.y)));
+    this.offDown = ctx.pointers.on('down', (p) => {
+      if (this.game.state.mode === 'who' && Math.hypot(p.x - SPEAKER.x, p.y - SPEAKER.y) <= SPEAKER.r + 14) {
+        this.replayEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 360 });
+        this.playSound(this.game.state.who.answer, `who.${this.game.state.who.answer}`, 250);
+        return;
+      }
+      this.handle(this.game.tap(p.x, p.y));
+    });
   },
 
   unmount() {
@@ -244,11 +257,12 @@ export default {
       } else if (e.type === 'right') {
         tile?.el.classList.remove('hint');
         this.dance(tile, 'hop2');
-        this.playSound(e.id, e.line);
         ctx.sfx.fanfare();
         ctx.particles.shower(PARTY);
         if (tile) ctx.particles.burst(tile.cx, tile.cy, { kind: 'confetti', count: 40, colors: PARTY, speed: 560, size: 14 });
-        this.later(() => { if (this.game.state.mode === 'cheer') ctx.voice.say(ctx.rng.pick(PRAISE)); }, 2100);
+        clearTimeout(this.voiceTimer);
+        this.turn = (this.turn || 0) + 1;
+        ctx.voice.sayAll([`sound.${e.id}`, e.line, ctx.rng.pick(PRAISE)], 180);
       } else if (e.type === 'resume') {
         this.el.classList.remove('quiz', 'night');
         this.buildTiles(e.tiles);

@@ -58,15 +58,15 @@ export default makePickPlaceGame({
         api.later(() => api.sayAll(e.round.items.slice(0, 1).map((i) => `baby.${i.key}`)), 500);
         break;
       case 'lift': api.sayAll([`baby.${e.item.key}`]); break;
-      case 'place':
-        // "The calf found its mommy!" and the mother answers with her sound.
-        api.sayAll([`baby.found.${e.item.key}`, `name.${e.target.key}`, `sound.${e.target.key}`], 120);     // "The calf found its mommy! Cow! Moo"
+      case 'place': {
+        // "The calf found its mommy!" and the mother answers with her sound; add praise when all babies are placed.
+        const lines = [`baby.found.${e.item.key}`, `name.${e.target.key}`, `sound.${e.target.key}`];
+        if (game.game.state.phase === 'party') lines.push(ctx.rng.pick(PRAISE));
+        api.sayAll(lines, 140);
         ctx.particles.burst(e.target.x, e.target.y - 60, { kind: 'confetti', count: 14, colors: ['#ff7fa0', '#ffd23f', '#fff'], speed: 300, size: 16 });
         break;
+      }
       case 'wrong': if (e.target) api.sayAll([`name.${e.target.key}`]); break;     // "Pig!": not her mother
-      case 'done':
-        api.later(() => { if (game.game.state.phase === 'party') api.say(ctx.rng.pick(PRAISE)); }, 3500);
-        break;
     }
   },
 });

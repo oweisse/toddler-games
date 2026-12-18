@@ -26,6 +26,9 @@
 .pp-target.is-happy { animation: ppHint .5s ease-out; }
 .pp-target.is-no { animation: ppNo .5s ease-in-out; }
 .pp-layer.is-party .pp-item.is-placed .pp-pic { animation: ppDance 1s ease-in-out 2; }
+.pp-speaker { position: absolute; z-index: 15; filter: drop-shadow(0 6px 0 rgba(59, 42, 32, .22)); }
+.pp-speaker svg { width: 100%; height: 100%; display: block; }
+.pp-speaker.is-pulse { animation: ppHint .45s ease-out; }
 
 /* Where Is It? */
 .pp-where .wh-bg { position: absolute; inset: 0; background: linear-gradient(#cfeeff, #eaf8ff 60%, #d9f2c4 60%, #bfe3a8); }

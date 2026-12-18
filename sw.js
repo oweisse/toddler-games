@@ -2,7 +2,7 @@
 // then serves the app entirely from that saved copy (works in Airplane Mode).
 // tools/build-precache.mjs rewrites the VERSION line on every release; that
 // change is what makes the iPad notice and download a new version.
-const VERSION = '2026-12-18-a8cea58';
+const VERSION = '2026-12-18-3efd508';
 const CACHE = `tgh-${VERSION}`;
 
 async function fetchWithRetry(url, tries = 3) {

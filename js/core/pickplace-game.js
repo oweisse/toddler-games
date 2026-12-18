@@ -6,6 +6,10 @@ import { createPickPlace } from './pickplace.js';
 
 const PARTY = ['#ff5a5f', '#ffd23f', '#5cc46a', '#4a9df0', '#b06be0', '#fff'];
 export const PRAISE = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
+const SPEAKER = { x: 590, y: 76, r: 46 };
+const SPEAKER_SVG = `<svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="41" fill="#fff" stroke="#3b2a20" stroke-width="6"/>
+  <path d="M25 38 H37 L51 25 V67 L37 54 H25 Z" fill="#4a9df0" stroke="#3b2a20" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M59 35 Q67 46 59 57 M66 28 Q78 46 66 64" fill="none" stroke="#3b2a20" stroke-width="5.5" stroke-linecap="round"/></svg>`;
 
 export function makePickPlaceGame(def) {
   const SAVE_KEY = `tgh.${def.id}.v1`;
@@ -24,6 +28,15 @@ export function makePickPlaceGame(def) {
       el.className = `pp pp-${def.id}`;
       el.innerHTML = '<div class="pp-scene"></div><div class="pp-layer"></div>';
       this.el = el; this.sceneEl = el.firstChild; this.layer = el.lastChild;
+      this.speakerEl = null;
+      if (def.repeatLine) {
+        const sp = document.createElement('div');
+        sp.className = 'pp-speaker';
+        sp.style.cssText = `left:${SPEAKER.x - SPEAKER.r}px;top:${SPEAKER.y - SPEAKER.r}px;width:${SPEAKER.r * 2}px;height:${SPEAKER.r * 2}px`;
+        sp.innerHTML = SPEAKER_SVG;
+        el.appendChild(sp);
+        this.speakerEl = sp;
+      }
       await Promise.race([Promise.resolve(def.preload?.(ctx)), new Promise((ok) => setTimeout(ok, 800))]);
       if (!this.alive) return;
       root.replaceChildren(el);
@@ -40,7 +53,18 @@ export function makePickPlaceGame(def) {
         levels: def.levels.length, fixedLevel: this.fixedLevel, startLevel: loadLevel(),
         makeRound: (level, rng) => def.makeRound(level, rng, ctx),
       });
-      this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.down(p.id, p.x, p.y)));
+      this.offDown = ctx.pointers.on('down', (p) => {
+        if (this.speakerEl && this.game.state.phase === 'play' && Math.hypot(p.x - SPEAKER.x, p.y - SPEAKER.y) <= SPEAKER.r + 14) {
+          const line = def.repeatLine(this.game.state.round);
+          if (line) {
+            this.flash(this.speakerEl, 'is-pulse', 500);
+            ctx.sfx.tick();
+            ctx.voice.sayAll([].concat(line));
+            return;
+          }
+        }
+        this.handle(this.game.down(p.id, p.x, p.y));
+      });
       this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.move(p.id, p.x, p.y)); });
       this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
       this.offCancel = ctx.pointers.on('cancel', (p) => this.handle(this.game.cancel(p.id)));

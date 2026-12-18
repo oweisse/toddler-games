@@ -100,4 +100,5 @@
 .feed .fd-dot { width: 74px; height: 74px; border-radius: 50%; border: 7px solid #3b2a20; background: rgba(255,255,255,.75); transition: background .2s, transform .25s; }
 .feed .fd-dots.is-many { gap: 14px; top: 44px; }
 .feed .fd-dots.is-many .fd-dot { width: 52px; height: 52px; border-width: 6px; box-sizing: border-box; }
+.feed .fd-dots.is-pulse { animation: feedPulse .45s ease-out; }
 .feed .fd-dot.is-on { background: #5cc46a; transform: scale(1.18); }

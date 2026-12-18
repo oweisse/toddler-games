@@ -16,7 +16,6 @@ const SPOT = {
   firetruck: [0.675, 0.22], train: [0.75, 0.13], tractor: [0.59, 0.13],
   elephant: [0.74, 0.8], dog: [0.5, 0.45],
 };
-const NEW_ART = new Set(['bus', 'garbagetruck']);
 
 const div = (cls, html) => {
   const el = document.createElement('div');
@@ -126,10 +125,7 @@ export default {
     this.timers.add(id);
   },
 
-  src(id) {
-    if (NEW_ART.has(id)) { try { return this.ctx.art.src(id); } catch { return `assets/svg/wheels/${id}.svg`; } }
-    return this.ctx.art.src(id);
-  },
+  src(id) { return this.ctx.art.src(id); },
 
   // --- Drawing on the layers (all in box units, 0 to 520) -------------------
   clear(layer) { layer.g.clearRect(0, 0, SIZE, SIZE); layer.el.style.opacity = ''; },

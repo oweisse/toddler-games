@@ -18,6 +18,9 @@ function pickAt(x, y) {
 const COLORS = ['#ef5350', '#ff9838', '#ffd23f', '#5cc46a', '#4a9df0', '#9b6be0'];
 const GROUND_Y = H - 120;
 const PRAISE = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
+const SAVE_KEY = 'tgh.pop.v1';
+const loadLevel = () => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').level; return Number.isInteger(v) ? Math.max(0, Math.min(LEVELS.length - 1, v)) : 0; } catch { return 0; } };
+const saveLevel = (level) => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ level })); } catch {} };
 
 const balloonSvg = (c) => `<svg viewBox="0 0 100 100"><path d="M50 92 Q44 110 52 128 Q58 142 50 156" fill="none" stroke="#3b2a20" stroke-width="2.5"/>
 <path d="M50 4 C82 4 92 34 86 54 C80 76 62 86 50 90 C38 86 20 76 14 54 C8 34 18 4 50 4 Z" fill="${c}" stroke="#3b2a20" stroke-width="3.5"/>
@@ -43,7 +46,7 @@ export default {
     this.root = root;
     this.passengers = idsOfKind('animal', 'vehicle');
     this.fixedLevel = ctx.opts.level ?? (Number.isInteger(ctx.settings.difficulty.pop) ? ctx.settings.difficulty.pop : undefined);
-    this.level = this.fixedLevel ?? 0;
+    this.level = this.fixedLevel ?? loadLevel();
     this.sceneIdx = ctx.rng.int(0, SCENES.length - 1);
     this.els = new Map();
     this.timers = [];
@@ -160,6 +163,7 @@ export default {
         ctx.sfx.pop(0); ctx.sfx.fanfare();
         ctx.voice.say(ctx.rng.pick(PRAISE));
         this.level = this.fixedLevel ?? this.game.nextLevel();
+        if (this.fixedLevel === undefined) saveLevel(this.level);
         this.later(() => this.startRound(), 2800);
       } else if (e.type === 'miss') {
         ctx.sfx.tick();

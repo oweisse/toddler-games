@@ -7,7 +7,9 @@ const MOUTH = { x: MOMO.x + MOMO.mouth.x * UNIT, y: MOMO.y + MOMO.mouth.y * UNIT
 const EYES = MOMO.eyes.map((e) => ({ x: MOMO.x + e.x * UNIT, y: MOMO.y + e.y * UNIT }));
 const PARTY = ['#ef5350', '#ff9838', '#ffd23f', '#5cc46a', '#4a9df0', '#9b6be0', '#ff7fb0'];
 const CRUMBS = ['#fff6e3', '#ffd23f', '#ff9838', '#ffffff'];
-const foodSrc = (id) => `assets/svg/food/${id}.svg`;             // not in the catalog (yet), so no ctx.art here
+const SAVE_KEY = 'tgh.feed.v1';
+const loadRounds = () => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').roundsDone; return Number.isInteger(v) && v >= 0 ? v : 0; } catch { return 0; } };
+const saveRounds = (roundsDone) => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ roundsDone })); } catch {} };
 
 /**
  * Every sound effect of this game, in one place. They are built from the shared
@@ -42,13 +44,6 @@ const div = (cls, html) => {
   el.className = cls;
   if (html) el.innerHTML = html;
   return el;
-};
-const picture = (id) => {
-  const img = document.createElement('img');
-  img.draggable = false;
-  img.alt = '';
-  img.src = foodSrc(id);
-  return img;
 };
 
 export default {
@@ -98,18 +93,17 @@ export default {
 
     // Warm up the pictures (never longer than a moment) and the voice lines.
     const ids = [...FOODS, ...SILLY];
-    this.warm = ids.map(picture);
-    await Promise.race([
-      Promise.all(this.warm.map((img) => (img.complete ? null : new Promise((ok) => { img.onload = img.onerror = ok; })))),
-      new Promise((ok) => setTimeout(ok, 700)),
-    ]);
+    await Promise.race([ctx.art.preload(ids), new Promise((ok) => setTimeout(ok, 700))]);
     if (!this.alive) return;
     ctx.voice.preload(['momo.yum', 'momo.full', 'momo.bleh', ...FOODS.map((id) => `name.${id}`), ...FOODS.map((id) => `momo.wants.${id}`),
       ...Array.from({ length: this.countMax }, (_, i) => [`count.${i + 1}`, `momo.count.${i + 1}`]).flat()]);
 
     root.replaceChildren(el);
-    this.game = createFeed(ctx.rng, { fixedLevel: this.fixedLevel, countMax: this.countMax });
-    this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.down(p.id, p.x, p.y)));
+    this.game = createFeed(ctx.rng, { fixedLevel: this.fixedLevel, roundsDone: loadRounds(), countMax: this.countMax });
+    this.offDown = ctx.pointers.on('down', (p) => {
+      if (this.tryReplay(p.x, p.y)) return;
+      this.handle(this.game.down(p.id, p.x, p.y));
+    });
     this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.move(p.id, p.x, p.y)); });
     this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
     this.offCancel = ctx.pointers.on('cancel', (p) => this.handle(this.game.cancel(p.id)));
@@ -153,7 +147,7 @@ export default {
   makeFood(it) {
     const el = div('fd-food');
     const pic = div('fd-pic');
-    pic.appendChild(picture(it.kind));
+    pic.appendChild(this.ctx.art.img(it.kind));
     el.append(div('fd-shade'), pic);
     el.style.transform = `translate(${it.x}px, ${it.y}px)`;
     this.layer.appendChild(el);
@@ -178,16 +172,33 @@ export default {
     if (this.tummy) this.tummy.style.transform = `scale(${1 + 0.05 * n})`;
   },
 
-  /** "Yum!" and then the food's name. Works (silently) when the clips are missing. */
+  /** "Yum!" and then the food's name, paced by the real speaking speed. */
   sayYum(kind) {
-    const { ctx } = this;
-    const seq = ++this.voiceSeq;
-    const name = () => { if (this.alive && seq === this.voiceSeq) ctx.voice.say(`name.${kind}`); };
-    Promise.resolve(ctx.voice.say('momo.yum')).then((ok) => (ok ? this.later(name, 750) : name()));
+    this.voiceSeq++;
+    this.ctx.voice.sayAll(['momo.yum', `name.${kind}`], 140);
+  },
+
+  /** Tapping Momo's thought bubble or the counting dots replays what Momo asked for. */
+  tryReplay(x, y) {
+    const s = this.game?.state;
+    if (!s || s.phase !== 'play') return false;
+    if (s.level === 1 && s.request && x >= 690 && x <= 930 && y >= 10 && y <= 270) {
+      this.flash(this.bubble, 'is-pulse', 1100);
+      this.fx.ask();
+      this.ctx.voice.say(`momo.wants.${s.request}`);
+      return true;
+    }
+    if (s.level === 2 && this.dots && x >= 220 && x <= 960 && y >= 16 && y <= 130) {
+      this.flash(this.dots, 'is-pulse', 600);
+      this.fx.ask();
+      this.ctx.voice.say(`momo.count.${s.goal}`);
+      return true;
+    }
+    return false;
   },
 
   showWant(kind) {
-    this.bubbleImg.src = foodSrc(kind);
+    this.bubbleImg.src = this.ctx.art.src(kind);
     this.bubble.classList.add('is-show');
     this.flash(this.bubble, 'is-pulse', 1100);
   },
@@ -266,6 +277,7 @@ export default {
           for (const it of e.items) this.vanish(it, 'is-out', 320);
           break;
         case 'full':
+          saveRounds(e.round + 1);
           this.momo.classList.remove('is-open', 'is-wide');
           this.bubble.classList.remove('is-show');
           this.later(() => {                                // pats the tummy

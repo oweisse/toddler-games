@@ -25,8 +25,14 @@ export function initOffline({ force = false, canRestart = () => false } = {}) {
     }).catch(() => {});
   }
 
-  async function status() {
-    if (!enabled) return { state: 'off', text: 'Not saved for offline (running straight from the Mac).' };
+  async function status(lang = 'en') {
+    const he = lang === 'he';
+    if (!enabled) {
+      return {
+        state: 'off',
+        text: he ? 'לא נשמר למצב לא מקוון (רץ ישירות מהמחשב).' : 'Not saved for offline (running straight from the Mac).',
+      };
+    }
     try {
       const keys = (await caches.keys()).filter((k) => k.startsWith('tgh-'));
       const active = navigator.serviceWorker.controller;
@@ -39,34 +45,42 @@ export function initOffline({ force = false, canRestart = () => false } = {}) {
         const base = new URL('.', location.href).pathname;
         const saved = list.files.filter((f) => have.has(base + f)).length;
         const ready = saved === list.files.length && !!active;
+        const mb = (list.bytes / 1e6).toFixed(1);
         return {
           state: ready ? 'ready' : 'partial', version: list.version,
           text: ready
-            ? `Ready for Airplane Mode: all ${saved} files saved (${(list.bytes / 1e6).toFixed(1)} MB). Version ${list.version}.`
-            : `Not ready yet: ${saved} of ${list.files.length} files saved. Stay on Wi-Fi and reopen the app.`,
+            ? (he ? `מוכן למצב טיסה: כל ${saved} הקבצים שמורים (${mb} MB). גרסה ${list.version}.`
+              : `Ready for Airplane Mode: all ${saved} files saved (${mb} MB). Version ${list.version}.`)
+            : (he ? `עדיין לא מוכן: ${saved} מתוך ${list.files.length} קבצים שמורים. הישארו על Wi-Fi ופתחו שוב.`
+              : `Not ready yet: ${saved} of ${list.files.length} files saved. Stay on Wi-Fi and reopen the app.`),
         };
       }
-      return { state: 'partial', text: 'Saving files for offline use... stay on Wi-Fi, then reopen the app.' };
+      return {
+        state: 'partial',
+        text: he ? 'שומר קבצים למצב לא מקוון... הישארו על Wi-Fi ואז פתחו מחדש.'
+          : 'Saving files for offline use... stay on Wi-Fi, then reopen the app.',
+      };
     } catch (e) {
-      return { state: 'error', text: `Could not check the offline copy: ${e.message}` };
+      return { state: 'error', text: he ? `לא ניתן לבדוק את העותק הלא מקוון: ${e.message}` : `Could not check the offline copy: ${e.message}` };
     }
   }
 
   /** Looks for a new version. Returns a message for the grown-ups' screen. */
-  async function checkForUpdate() {
-    if (!reg) return 'Updates only apply to the installed app.';
-    try { await reg.update(); } catch { return 'Could not reach the website. Are you on Wi-Fi?'; }
+  async function checkForUpdate(lang = 'en') {
+    const he = lang === 'he';
+    if (!reg) return he ? 'עדכונים זמינים רק באפליקציה המותקנת.' : 'Updates only apply to the installed app.';
+    try { await reg.update(); } catch { return he ? 'אין גישה לאתר. יש חיבור Wi-Fi?' : 'Could not reach the website. Are you on Wi-Fi?'; }
     const pending = reg.installing || reg.waiting;
-    if (!pending) return 'This is the latest version.';
+    if (!pending) return he ? 'זו הגרסה העדכנית ביותר.' : 'This is the latest version.';
     await new Promise((ok) => {
       const done = () => { if (pending.state === 'installed' || pending.state === 'redundant' || pending.state === 'activated') ok(); };
       pending.addEventListener('statechange', done);
       done();
     });
-    if (pending.state === 'redundant') return 'The download failed. Stay on Wi-Fi and try again.';
+    if (pending.state === 'redundant') return he ? 'ההורדה נכשלה. הישארו על Wi-Fi ונסו שוב.' : 'The download failed. Stay on Wi-Fi and try again.';
     pending.postMessage('skipWaiting');
     setTimeout(() => location.reload(), 600);
-    return 'New version downloaded. Restarting...';
+    return he ? 'הגרסה החדשה ירדה. מפעיל מחדש...' : 'New version downloaded. Restarting...';
   }
 
   return { status, checkForUpdate, enabled };

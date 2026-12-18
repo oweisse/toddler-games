@@ -62,6 +62,7 @@ export default makePickPlaceGame({
     return ctx.art.preload(ALL);
   },
   scene: () => '<div class="wh-bg"></div><div class="wh-hill"></div>',
+  repeatLine: (round) => round.line,
   drawItem: (it, ctx) => `<div class="wh-plate"></div><img src="${ctx.art.src(it.key)}" draggable="false" alt="">`,
   on(e, api) {
     const { ctx, game } = api;
@@ -72,8 +73,8 @@ export default makePickPlaceGame({
         api.later(() => api.sayAll([e.round.line]), 450);
         break;
       case 'right':
-        // It answers with its own sound, then its name.
-        api.sayAll([`sound.${e.item.key}`, `name.${e.item.key}`]);
+        // It answers with its own sound, then its name, then praise (chained by real audio length).
+        api.sayAll([`sound.${e.item.key}`, `name.${e.item.key}`, ctx.rng.pick(PRAISE)], 180);
         break;
       case 'wrong':
         // The correction is simply what was touched; then the question again.
@@ -81,9 +82,6 @@ export default makePickPlaceGame({
         break;
       case 'idle':
         api.sayAll([round.line]);
-        break;
-      case 'done':
-        api.later(() => { if (game.game.state.phase === 'party') api.say(ctx.rng.pick(PRAISE)); }, 2000);
         break;
     }
   },
