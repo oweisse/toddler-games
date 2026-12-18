@@ -49,15 +49,17 @@ export default {
     this.level = this.fixedLevel ?? loadLevel();
     this.sceneIdx = ctx.rng.int(0, SCENES.length - 1);
     this.els = new Map();
+    this.landed = new Set();
     this.timers = [];
     this.alive = true;
     await ctx.art.preload([...this.passengers, 'parachute']);
     if (!this.alive) return;
-    ctx.voice.preload(this.passengers.map((id) => `name.${id}`));
+    ctx.voice.preload(this.passengers.flatMap((id) => [`name.${id}`, `sound.${id}`]));
 
     this.offDown = ctx.pointers.on('down', (p) => {
       const pick = pickAt(p.x, p.y);
       if (pick >= 0) return this.choose(pick);
+      if (this.pokeLanded(p.x, p.y)) return;
       this.handle(this.game.tap(p.x, p.y));
     });
     this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.sweep(p.x, p.y)); });
@@ -70,6 +72,7 @@ export default {
     this.timers.forEach(clearTimeout);
     this.root.replaceChildren();
     this.els.clear();
+    this.landed?.clear();
   },
 
   later(fn, ms) { this.timers.push(setTimeout(fn, ms / (this.ctx.opts.speed || 1))); },
@@ -88,6 +91,7 @@ export default {
     this.scene = this.chosen || SCENES[this.sceneIdx++ % SCENES.length];
     this.root.replaceChildren();
     this.els.clear();
+    this.landed.clear();
     const el = document.createElement('div');
     el.className = `pop ${this.scene}`;
     el.innerHTML = `<div class="bg"></div><div class="cloud" style="top:70px"></div>
@@ -172,6 +176,21 @@ export default {
     }
   },
 
+  /** Tapping a landed passenger makes it bounce and play its sound word. */
+  pokeLanded(x, y) {
+    for (const d of this.landed) {
+      if (!d.el.isConnected) { this.landed.delete(d); continue; }
+      if (Math.hypot(x - d.x, y - d.y) <= 95) {
+        this.ctx.sfx.boing();
+        this.ctx.particles.burst(d.x, d.y - 20, { kind: 'sparkle', count: 10, colors: ['#fff', '#ffd23f', '#ff7fb0'], speed: 280, size: 22 });
+        d.who.animate([{ transform: 'translateY(0) scale(1.15,.85)' }, { transform: 'translateY(-54px) scale(.94,1.1)' }, { transform: 'translateY(0) scale(1,1)' }], { duration: 420, easing: 'ease-out' });
+        this.ctx.voice.say(`sound.${d.passenger}`).then((ok) => { if (!ok && this.alive) this.ctx.voice.say(`name.${d.passenger}`); });
+        return true;
+      }
+    }
+    return false;
+  },
+
   /** A popped passenger parachutes to the ground, says its name, and leaves. */
   drop(f) {
     const { ctx } = this;
@@ -191,10 +210,13 @@ export default {
     ], { duration: fall, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => {
       if (!el.isConnected) return;
       el.classList.add('landed');
+      const rec = { passenger: f.passenger, el, who, x, y: GROUND_Y };
+      this.landed.add(rec);
       ctx.sfx.thud();
       ctx.voice.say(`name.${f.passenger}`);
       const dir = x < W / 2 ? -1 : 1;
       this.later(() => {
+        this.landed.delete(rec);
         if (!el.isConnected) return;
         const dist = dir < 0 ? x + 120 : W - x + 120;
         const hops = Math.ceil(dist / 110);
@@ -203,7 +225,7 @@ export default {
           frames.push({ transform: `translate(${x + (dir * dist * i) / (hops * 2)}px, ${GROUND_Y - (i % 2 ? 26 : 0)}px) scaleX(${dir})` });
         }
         el.animate(frames, { duration: hops * 260, fill: 'forwards' }).onfinish = () => el.remove();
-      }, 1300);
+      }, 2400);
     };
   },
 

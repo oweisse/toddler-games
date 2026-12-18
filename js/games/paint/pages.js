@@ -100,5 +100,14 @@ export const CHOICE_SVG = {
   none: thumb(`<rect x="22" y="16" width="56" height="68" rx="8" fill="#fff"/>`),
   mirror: thumb(`<path d="M50 14 V86" stroke-dasharray="6 9"/><path d="M42 50 Q24 18 14 36 Q8 52 30 54 Q12 64 22 80 Q36 84 42 50 Z" fill="#ff9dbb"/><path d="M58 50 Q76 18 86 36 Q92 52 70 54 Q88 64 78 80 Q64 84 58 50 Z" fill="#ff9dbb"/>`),
 };
+export const SWAP_SVG = btn(`<circle cx="50" cy="50" r="40" fill="#fff"/>
+  <path d="M72 44 A24 24 0 1 0 65 68" fill="none" stroke="#ff9838" stroke-width="9"/>
+  <path d="M58 44 H76 V26" fill="none" stroke="#ff9838" stroke-width="8"/>`);
+
+export const SAVE_SVG = btn(`<rect x="12" y="26" width="76" height="54" rx="14" fill="#fff"/>
+  <path d="M34 26 L40 16 H60 L66 26" fill="#fff"/>
+  <circle cx="50" cy="54" r="16" fill="#4a9df0"/><circle cx="45" cy="49" r="5" fill="#fff" stroke="none"/>
+  <circle cx="74" cy="38" r="4" fill="#ef5350" stroke="none"/>`);
+
 /** A coloring page shrunk to button size (the page's own SVG, with thicker lines so it still reads). */
 export const pageThumb = (id) => PAGE_SVG[id].replace('width="1180" height="820"', '').replace('viewBox="0 0 1180 820"', 'viewBox="130 0 920 820"').replace('stroke-width="10"', 'stroke-width="46"');

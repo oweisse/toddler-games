@@ -44,10 +44,12 @@ export function layout() {
     stamps.push({ kind: 'stamp', i, x: W - EDGE - BTN - (1 - (i % 2)) * step, y: TOP + Math.floor(i / 2) * step, w: BTN, h: BTN });
   }
   pots.push({ kind: 'pot', i: RAINBOW, x: EDGE + step / 2, y: TOP + 3 * step, w: BTN, h: BTN });
+  const swap = { kind: 'swap', i: 0, x: W - EDGE - BTN - step / 2, y: TOP + 3 * step, w: BTN, h: BTN };
+  const save = { kind: 'save', i: 0, x: W - 130 - 12 - 88, y: 36, w: 88, h: 88 };
   const sponge = { kind: 'sponge', i: 0, x: W - EDGE - SPONGE, y: H - EDGE - SPONGE, w: SPONGE, h: SPONGE };
   const rowW = CHOICES.length * CHOICE_W + (CHOICES.length - 1) * GAP;
   const choices = CHOICES.map((c, i) => ({ kind: 'choice', i, x: (W - rowW) / 2 + i * (CHOICE_W + GAP), y: H - EDGE - CHOICE_W, w: CHOICE_W, h: CHOICE_W }));
-  return { pots, stamps, sponge, choices, all: [...pots, ...stamps, sponge, ...choices] };
+  return { pots, stamps, swap, save, sponge, choices, all: [...pots, ...stamps, swap, save, sponge, ...choices] };
 }
 
 /** The button under a point, or null. */
@@ -166,6 +168,8 @@ export function createPaint(rng, { mode = { page: null, mirror: false }, reroll 
       state.pointers.set(id, { kind: 'ui' });
       if (b.kind === 'pot') { state.tool = 'paint'; state.pot = b.i; return [{ type: 'pot', i: b.i }]; }
       if (b.kind === 'stamp') { state.tool = 'stamp'; state.stamp = b.i; return [{ type: 'pick', i: b.i }]; }
+      if (b.kind === 'swap') return [{ type: 'swap' }];
+      if (b.kind === 'save') return [{ type: 'save' }];
       if (b.kind === 'choice') { const c = CHOICES[b.i]; state.mode = { page: c.page, mirror: c.mirror }; return [{ type: 'choice', i: b.i }]; }
       if (state.wipe) return [{ type: 'busy' }];
       state.wipe = { t: 0, ...wipePos(0) };

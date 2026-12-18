@@ -3,7 +3,7 @@ import {
   createPaint, nextStampSet, mirrorSeg, mirrorX, rainbowColor, isDot, shouldPaint,
   POTS, RAINBOW, STAMP_SETS, LINE_W, WIPE_W, W, H, CHOICES, choiceOf,
 } from './logic.js';
-import { PAGE_SVG, SHAPE_SVG, potSvg, rainbowPotSvg, SPONGE_SVG, CARD_SVG, CHOICE_SVG, pageThumb } from './pages.js';
+import { PAGE_SVG, SHAPE_SVG, potSvg, rainbowPotSvg, SPONGE_SVG, SWAP_SVG, SAVE_SVG, CARD_SVG, CHOICE_SVG, pageThumb } from './pages.js';
 
 const SCALE = 2;                      // canvas pixels per stage unit
 const INK = 'rgba(59,42,32,.22)';
@@ -50,10 +50,8 @@ export default {
     this.lines = this.linesEl.getContext('2d');
     for (const g of [this.ink, this.lines]) { g.scale(SCALE, SCALE); g.lineCap = 'round'; g.lineJoin = 'round'; }
 
-    // Stamp pictures load in the background; painting never waits for them.
-    const stampSrc = (id) => (this.isShapes ? dataUrl(SHAPE_SVG[id]) : ctx.art.src(id));
-    this.stampImgs = this.stampIds.map((id) => this.loadImage(stampSrc(id)));
-    if (!this.isShapes) ctx.voice.preload(this.stampIds.map((id) => `name.${id}`));
+    // Preload paint color voice lines so tapping a pot speaks its color immediately.
+    ctx.voice.preload(POTS.filter((p) => p.color).map((p) => `color.${p.id}`));
 
     // Buttons. They are pictures only: all touches are hit-tested by the rules in logic.js.
     const ui = el.querySelector('.pt-ui');
@@ -70,16 +68,13 @@ export default {
     };
     const L = this.game.layout;
     this.potEls = L.pots.map((b) => button(b, 'pt-pot', b.i === RAINBOW ? rainbowPotSvg() : potSvg(POTS[b.i].color)));
-    this.stampEls = L.stamps.map((b) => {
-      if (this.isShapes) return button(b, 'pt-stamp', SHAPE_SVG[this.stampIds[b.i]]);
-      const img = new Image();
-      img.src = stampSrc(this.stampIds[b.i]);
-      img.draggable = false; img.alt = '';
-      return button(b, 'pt-stamp', img);
-    });
+    this.stampEls = L.stamps.map((b) => button(b, 'pt-stamp', ''));
+    this.swapEl = button(L.swap, 'pt-swap', SWAP_SVG);
+    this.saveEl = button(L.save, 'pt-save', SAVE_SVG);
     this.spongeEl = button(L.sponge, 'pt-sponge', SPONGE_SVG);
     this.choiceEls = L.choices.map((b) => { const c = CHOICES[b.i]; return button(b, 'pt-choice', c.page ? pageThumb(c.page) : CHOICE_SVG[c.id]); });
     this.spongeFace = this.spongeEl.firstChild;
+    this.loadStampSet(lastSet);
     this.showSelection();
     this.drawLines();
 
@@ -111,6 +106,42 @@ export default {
     rec.img.src = src;
     try { rec.img.decode?.().then(ready, () => {}); } catch { /* onload still fires */ }
     return rec;
+  },
+
+  loadStampSet(name) {
+    lastSet = name;
+    this.setName = name;
+    this.stampIds = STAMP_SETS[name];
+    this.isShapes = name === 'shapes';
+    const stampSrc = (id) => (this.isShapes ? dataUrl(SHAPE_SVG[id]) : this.ctx.art.src(id));
+    this.stampImgs = this.stampIds.map((id) => this.loadImage(stampSrc(id)));
+    if (!this.isShapes) this.ctx.voice.preload(this.stampIds.map((id) => `name.${id}`));
+    this.stampEls.forEach((btn, i) => {
+      const face = btn.firstChild;
+      if (this.isShapes) face.innerHTML = SHAPE_SVG[this.stampIds[i]];
+      else {
+        const img = new Image();
+        img.src = stampSrc(this.stampIds[i]);
+        img.draggable = false; img.alt = '';
+        face.replaceChildren(img);
+      }
+    });
+  },
+
+  saveDrawing() {
+    const out = document.createElement('canvas');
+    out.width = W * SCALE; out.height = H * SCALE;
+    const g = out.getContext('2d');
+    g.fillStyle = '#fffdf6';
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(this.inkEl, 0, 0);
+    g.drawImage(this.linesEl, 0, 0);
+    try {
+      const a = document.createElement('a');
+      a.download = `momo-painting-${new Date().toISOString().slice(0, 10)}.png`;
+      a.href = out.toDataURL('image/png');
+      a.click();
+    } catch {}
   },
 
   showSelection() {
@@ -220,11 +251,22 @@ export default {
         this.showSelection();
         this.press(this.potEls[e.i]);
         ctx.sfx.pop(e.i + 2);
+        if (POTS[e.i]?.color) ctx.voice.say(`color.${POTS[e.i].id}`);
       } else if (e.type === 'pick') {
         this.showSelection();
         this.press(this.stampEls[e.i]);
         ctx.sfx.boing();
         this.sayName(e.i);
+      } else if (e.type === 'swap') {
+        this.press(this.swapEl);
+        ctx.sfx.whoosh();
+        this.loadStampSet(nextStampSet(ctx.rng, this.setName));
+        this.showSelection();
+      } else if (e.type === 'save') {
+        this.press(this.saveEl);
+        ctx.sfx.chime(8);
+        ctx.particles.burst(this.game.layout.save.x + 44, this.game.layout.save.y + 44, { kind: 'sparkle', count: 14, colors: ['#fff', '#ffd23f', '#4a9df0'], speed: 300, size: 22 });
+        this.saveDrawing();
       } else if (e.type === 'choice') {
         this.showSelection();
         this.press(this.choiceEls[e.i]);

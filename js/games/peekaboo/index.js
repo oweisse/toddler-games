@@ -161,6 +161,8 @@ export default {
         ctx.sfx.tick();
         this.later(() => ctx.sfx.tick(), 160);
         this.later(() => ctx.sfx.tick(), 320);
+        // Play a soft sound clue if this animal has one (silently skipped if not).
+        ctx.voice.say(`sound.${e.hider}`);
       } else if (e.type === 'empty') {
         const sp = this.spots.get(e.spot.id);
         sp.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04, .96)' }, { transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' });

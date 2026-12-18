@@ -218,9 +218,90 @@ const jungleSpots = [
   },
 ];
 
+// --------------------------------------------------------------- ocean ---
+const starfish = (x, y, c = '#ff9838') => `<path d="M${x} ${y - 18} l5 12 13 1 -10 8 3 13 -11 -7 -11 7 3 -13 -10 -8 13 -1 Z" fill="${c}" ${THIN}/>`;
+const oceanBackground = stage(`
+  <rect width="1180" height="820" fill="#a8e6ff"/>
+  ${cloud(30, 175, 0.78)}${cloud(965, 145, 0.72)}
+  <circle cx="595" cy="92" r="48" fill="#ffd23f" ${O}/>
+  <path d="M-10 278 Q295 256 590 278 T1190 278 V830 H-10 Z" fill="#57c0eb" ${O}/>
+  <g fill="none" stroke="#b9eeff" stroke-width="7" stroke-linecap="round">
+    <path d="M40 330 q32 -16 64 0 t64 0"/><path d="M510 318 q32 -16 64 0 t64 0"/>
+    <path d="M970 336 q32 -16 64 0 t64 0"/><path d="M340 490 q28 -14 56 0 t56 0"/>
+    <path d="M740 468 q28 -14 56 0 t56 0"/>
+  </g>
+  <path d="M-10 618 Q590 590 1190 618 V830 H-10 Z" fill="#f7dd9c" ${O}/>
+  ${starfish(395, 588, '#ff7fb0')}${starfish(785, 594, '#ff9838')}${starfish(1126, 650, '#ef5350')}
+  <circle cx="48" cy="660" r="10" fill="#fff6e3" ${THIN}/><circle cx="430" cy="650" r="8" fill="#ffb3c7" ${THIN}/>
+`);
+
+const oceanSpots = [
+  {
+    id: 'sandcastle', ...BOX.topLeft, open: 'swing-left', origin: '31% 72%', at: [0.5, 0.68],
+    backSvg: svg(260, 245, `
+      <rect x="24" y="96" width="212" height="146" rx="8" fill="#f3c978" ${O}/>
+      <rect x="24" y="64" width="52" height="46" fill="#f3c978" ${O}/>
+      <rect x="104" y="42" width="52" height="68" fill="#f3c978" ${O}/>
+      <rect x="184" y="64" width="52" height="46" fill="#f3c978" ${O}/>
+      <path d="M130 42 V10 L166 22 L130 32" fill="#ef5350" ${THIN}/>
+      <path d="M78 242 V154 Q78 112 130 112 Q182 112 182 154 V242 Z" fill="#6b4a2b" ${O}/>`),
+    coverSvg: svg(260, 245, `
+      <path d="M80 242 V156 Q80 116 130 116 Q180 116 180 156 V242 Z" fill="#c98a4b" ${O}/>
+      <path d="M108 122 V240 M152 122 V240 M82 178 H178" fill="none" stroke="#8a5a2e" stroke-width="6"/>
+      <circle cx="164" cy="184" r="7" fill="#ffd23f" ${THIN}/>`),
+  },
+  {
+    id: 'chest', ...BOX.topRight, open: 'lift', origin: '50% 54%', at: [0.5, 0.58],
+    backSvg: svg(260, 245, `
+      <rect x="26" y="114" width="208" height="126" rx="12" fill="#a8703f" ${O}/>
+      <rect x="44" y="114" width="172" height="46" fill="#4a2f1c"/>
+      <rect x="64" y="114" width="18" height="126" fill="#ffd23f" ${THIN}/>
+      <rect x="178" y="114" width="18" height="126" fill="#ffd23f" ${THIN}/>
+      <rect x="112" y="156" width="36" height="34" rx="8" fill="#ffd23f" ${THIN}/>`),
+    coverSvg: svg(260, 245, `
+      <path d="M22 124 Q24 44 130 44 Q236 44 238 124 Z" fill="#c4864b" ${O}/>
+      <path d="M72 52 V124 M188 52 V124" fill="none" stroke="#ffd23f" stroke-width="16"/>
+      <path d="M22 124 H238" fill="none" ${O}/>`),
+  },
+  {
+    id: 'shell', ...BOX.left, open: 'lift', origin: '50% 80%', at: [0.5, 0.58],
+    backSvg: svg(240, 230, `
+      <ellipse cx="120" cy="208" rx="108" ry="18" fill="#46a8d4"/>
+      <path d="M30 198 Q120 144 210 198 Q170 222 120 222 Q70 222 30 198 Z" fill="#ffd9e6" ${O}/>`),
+    coverSvg: svg(240, 230, `
+      <path d="M20 184 Q14 78 68 48 Q120 20 172 48 Q226 78 220 184 Q170 212 120 212 Q70 212 20 184 Z" fill="#ff9dbb" ${O}/>
+      <path d="M120 206 L52 68 M120 206 L88 46 M120 206 L120 38 M120 206 L152 46 M120 206 L188 68" fill="none" stroke="#e57699" stroke-width="6" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'coral', ...BOX.middle, open: 'part', at: [0.5, 0.56],
+    backSvg: svg(240, 230, `
+      <ellipse cx="120" cy="212" rx="110" ry="16" fill="#46a8d4"/>
+      <path d="M62 214 Q68 144 120 132 Q172 144 178 214 Z" fill="#7c56b8"/>`),
+    coverSvg: [
+      svg(240, 230, `<path d="M26 218 Q18 144 42 110 Q28 74 52 60 Q72 52 78 88 Q92 40 116 48 Q134 56 124 108 Q138 158 128 218 Z" fill="#ff7a6b" ${O}/>
+        <circle cx="60" cy="148" r="8" fill="#ffd23f" ${THIN}/><circle cx="96" cy="116" r="8" fill="#ffd23f" ${THIN}/>`),
+      svg(240, 230, `<path d="M214 218 Q222 144 198 110 Q212 74 188 60 Q168 52 162 88 Q148 40 124 48 Q106 56 116 108 Q102 158 112 218 Z" fill="#ff9838" ${O}/>
+        <circle cx="176" cy="150" r="8" fill="#fff6e3" ${THIN}/><circle cx="144" cy="116" r="8" fill="#fff6e3" ${THIN}/>`),
+    ],
+  },
+  {
+    id: 'kelp', ...BOX.right, open: 'part', at: [0.5, 0.56],
+    backSvg: svg(240, 230, `
+      <ellipse cx="120" cy="210" rx="108" ry="18" fill="#46a8d4"/>
+      <circle cx="84" cy="134" r="10" fill="#d9f4ff" ${THIN}/><circle cx="152" cy="96" r="13" fill="#d9f4ff" ${THIN}/>`),
+    coverSvg: [
+      svg(240, 230, `<path d="M24 222 Q6 164 34 114 Q16 62 46 20 Q74 44 68 96 Q88 54 108 26 Q132 76 116 144 Q128 186 124 222 Z" fill="#35c2b8" ${O}/>
+        <path d="M46 42 Q34 114 54 210 M98 54 Q88 126 98 210" fill="none" stroke="#1f968d" stroke-width="6" stroke-linecap="round"/>`),
+      svg(240, 230, `<path d="M216 222 Q234 164 206 114 Q224 62 194 20 Q166 44 172 96 Q152 54 132 26 Q108 76 124 144 Q112 186 116 222 Z" fill="#5cc46a" ${O}/>
+        <path d="M194 42 Q206 114 186 210 M142 54 Q152 126 142 210" fill="none" stroke="#3f9a4e" stroke-width="6" stroke-linecap="round"/>`),
+    ],
+  },
+];
+
 export const SCENES = [
   { id: 'farm', background: farmBackground, spots: farmSpots, hiders: ['cow', 'pig', 'sheep', 'duck', 'rooster', 'horse'] },
   { id: 'jungle', background: jungleBackground, spots: jungleSpots, hiders: ['monkey', 'lion', 'snake', 'frog', 'parrot', 'elephant'] },
+  { id: 'ocean', background: oceanBackground, spots: oceanSpots, hiders: ['fish', 'crab', 'whale', 'octopus', 'turtle', 'duck'] },
 ];
 
 /** Every inline SVG string in the scenes, for checks. */

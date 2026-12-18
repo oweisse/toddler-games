@@ -261,10 +261,14 @@ export default {
           this.grow(e.n);
           ctx.particles.burst(MOUTH.x, MOUTH.y, { kind: 'drops', count: 12, colors: CRUMBS, speed: 300, size: 14 });
           this.later(() => ctx.particles.burst(MOUTH.x, MOUTH.y, { kind: 'drops', count: 8, colors: CRUMBS, speed: 260, size: 12 }), 300);
-          if (e.counted) {                                  // counting round: the number, aloud, and a dot fills
+          if (e.counted) {                                  // counting round: the number, aloud, and a dot fills with the food picture
             this.voiceSeq++;
             ctx.voice.say(`count.${e.n}`);
-            this.dots?.children[e.n - 1]?.classList.add('is-on');
+            const dot = this.dots?.children[e.n - 1];
+            if (dot) {
+              dot.classList.add('is-on');
+              dot.replaceChildren(ctx.art.img(e.item.kind));
+            }
           } else this.sayYum(e.item.kind);
           if (e.asked) {                                    // the food Momo asked for: extra celebration
             fx.right();
