@@ -41,33 +41,24 @@ export function makePickPlaceGame(def) {
         makeRound: (level, rng) => def.makeRound(level, rng, ctx),
       });
       this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.down(p.id, p.x, p.y)));
-      this.offMove = ctx.pointers.on('move', (p) => this.handle(this.game.move(p.id, p.x, p.y)));
+      this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.move(p.id, p.x, p.y)); });
       this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
+      this.offCancel = ctx.pointers.on('cancel', (p) => this.handle(this.game.cancel(p.id)));
       this.handle(this.game.start());
     },
 
     unmount() {
       this.alive = false;
-      this.offDown?.(); this.offMove?.(); this.offUp?.();
+      this.offDown?.(); this.offMove?.(); this.offUp?.(); this.offCancel?.();
       this.timers?.forEach(clearTimeout); this.timers = [];
-      this.sayTurn = (this.sayTurn || 0) + 1;
+      this.ctx?.voice.stop?.();
       this.root?.replaceChildren();
       this.els?.clear(); this.tels?.clear();
     },
 
     later(fn, ms) { this.timers.push(setTimeout(() => { if (this.alive) fn(); }, ms / (this.ctx.opts.speed || 1))); },
 
-    sayAll(lines, gap) {
-      const turn = this.sayTurn = (this.sayTurn || 0) + 1;
-      const next = (i) => {
-        if (i >= lines.length || turn !== this.sayTurn || !this.alive) return;
-        this.ctx.voice.say(lines[i]).then((secs) => {
-          const ms = typeof secs === 'number' ? secs * 1000 + gap : 0;
-          this.timers.push(setTimeout(() => next(i + 1), ms));
-        });
-      };
-      next(0);
-    },
+    sayAll(lines, gap = 180) { return this.ctx.voice.sayAll(lines, gap); },
 
     place(el, o) { el.style.transform = `translate(${o.x - o.w / 2}px, ${o.y - o.h / 2}px)`; },
 

@@ -122,8 +122,9 @@ export default {
       if (Math.hypot(p.x - CHOOSE.x, p.y - CHOOSE.y) <= CHOOSE.r + 14) return this.openPicker(true);
       this.handle(this.game.down(p.id, p.x, p.y));
     });
-    this.offMove = ctx.pointers.on('move', (p) => this.handle(this.game.move(p.id, p.x, p.y)));
+    this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.move(p.id, p.x, p.y)); });
     this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
+    this.offCancel = ctx.pointers.on('cancel', (p) => this.handle(this.game.cancel(p.id)));
     this.handle(this.game.start());
   },
 
@@ -176,7 +177,7 @@ export default {
 
   unmount() {
     this.alive = false;
-    this.offDown?.(); this.offMove?.(); this.offUp?.();
+    this.offDown?.(); this.offMove?.(); this.offUp?.(); this.offCancel?.();
     this.timers?.forEach(clearTimeout);
     this.timers = [];
     this.els?.clear();

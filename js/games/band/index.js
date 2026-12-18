@@ -50,6 +50,7 @@ export default {
     this.root = root;
     this.timers = new Set();
     this.lastAudio = null;
+    this.alive = true;
     const fixed = ctx.opts.level ?? (Number.isInteger(ctx.settings.difficulty.band) ? ctx.settings.difficulty.band : 0);
     this.game = createBand(ctx.rng, { level: Math.max(0, Math.min(LEVELS.length - 1, fixed)), songIndex: nextSong });
     this.synth = createBandSynth(ctx.audio);
@@ -112,6 +113,7 @@ export default {
     el.appendChild(this.songBtn);
 
     await ctx.art.preload(Object.keys(WHO));
+    if (!this.alive) return;
     root.appendChild(el);
     ctx.voice.preload([...Object.values(VOICE), ...PRAISE]);
 
@@ -120,6 +122,7 @@ export default {
   },
 
   unmount() {
+    this.alive = false;
     this.offDown?.(); this.offMove?.();
     for (const t of this.timers) clearTimeout(t);
     this.timers.clear();

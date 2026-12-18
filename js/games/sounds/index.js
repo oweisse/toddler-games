@@ -91,11 +91,13 @@ export default {
     this.voiceTimer = null;
     this.tiles = [];
     this.danceStep = {};
+    this.alive = true;
     this.level = pickLevel(ctx.settings.difficulty?.sounds, ctx.opts.level);
     this.game = createSounds(ctx.rng, { level: this.level, page: 0 });
 
     const all = PAGES.flatMap((p) => p.items);
     await ctx.art.preload(PAGES[0].items);
+    if (!this.alive) return;
     ctx.art.preload(all);
     ctx.voice.preload([...PAGES.map((p) => `sounds.${p.name}`), ...PAGES[0].items.flatMap((id) => [`sound.${id}`, `name.${id}`])]);
 
@@ -122,6 +124,7 @@ export default {
   },
 
   unmount() {
+    this.alive = false;
     this.offDown?.();
     this.timers.forEach(clearTimeout);
     clearTimeout(this.voiceTimer);

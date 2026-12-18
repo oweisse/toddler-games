@@ -110,14 +110,15 @@ export default {
     root.replaceChildren(el);
     this.game = createFeed(ctx.rng, { fixedLevel: this.fixedLevel, countMax: this.countMax });
     this.offDown = ctx.pointers.on('down', (p) => this.handle(this.game.down(p.id, p.x, p.y)));
-    this.offMove = ctx.pointers.on('move', (p) => this.handle(this.game.move(p.id, p.x, p.y)));
+    this.offMove = ctx.pointers.on('move', (p) => { if (!p.resting) this.handle(this.game.move(p.id, p.x, p.y)); });
     this.offUp = ctx.pointers.on('up', (p) => this.handle(this.game.up(p.id)));
+    this.offCancel = ctx.pointers.on('cancel', (p) => this.handle(this.game.cancel(p.id)));
     this.handle(this.game.start());
   },
 
   unmount() {
     this.alive = false;
-    this.offDown?.(); this.offMove?.(); this.offUp?.();
+    this.offDown?.(); this.offMove?.(); this.offUp?.(); this.offCancel?.();
     this.timers?.forEach(clearTimeout);
     this.timers = [];
     this.poses?.clear();

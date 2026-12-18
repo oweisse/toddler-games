@@ -19,8 +19,15 @@ export function createHub(games) {
       const el = document.createElement('div');
       el.className = 'hub';
       this.cards = [];
-      const pages = Math.max(1, Math.ceil(games.length / SLOTS));
-      if (page >= pages) page = 0;
+      const totalPages = Math.max(1, Math.ceil(games.length / SLOTS));
+      const visiblePages = [];
+      for (let p = 0; p < totalPages; p++) {
+        const slice = games.slice(p * SLOTS, (p + 1) * SLOTS);
+        if (slice.some((g) => !ctx.settings.hidden.includes(g.id))) visiblePages.push(p);
+      }
+      if (!visiblePages.length) visiblePages.push(0);
+      if (!visiblePages.includes(page)) page = visiblePages[0];
+      const pagePos = visiblePages.indexOf(page);
       for (let i = 0; i < SLOTS; i++) {
         const game = games[page * SLOTS + i];
         const x = LEFT + (i % COLS) * (CARD_W + GAP), y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
@@ -35,15 +42,15 @@ export function createHub(games) {
         } else card.className = 'card empty';
         el.appendChild(card);
       }
-      if (pages > 1) {
+      if (visiblePages.length > 1) {
         const arrow = document.createElement('div');
         arrow.className = 'hub-arrow';
         arrow.style.cssText = `left:${ARROW.x - ARROW.w / 2}px;top:${ARROW.y - ARROW.h / 2}px;width:${ARROW.w}px;height:${ARROW.h}px`;
-        const last = page === pages - 1;
+        const last = pagePos === visiblePages.length - 1;
         arrow.innerHTML = `<svg viewBox="0 0 190 84"><rect x="4" y="4" width="182" height="76" rx="38" fill="#fff" stroke="#3b2a20" stroke-width="7"/>
           <path d="${last ? 'M120 42 H62 M84 22 L62 42 L84 62' : 'M70 42 H128 M106 22 L128 42 L106 62'}" fill="none" stroke="#ff7a3d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
         el.appendChild(arrow);
-        this.arrow = { pages };
+        this.arrow = { visiblePages, pagePos };
       } else this.arrow = null;
       root.appendChild(el);
       this.el = el;
@@ -55,7 +62,7 @@ export function createHub(games) {
         const asked = this.cards.find((k) => k.info && Math.hypot(p.x - (k.x + INFO.dx), p.y - (k.y + INFO.dy)) <= INFO.r + 8);
         if (asked) { this.showInfo(asked); return; }
         if (this.arrow && Math.abs(p.x - ARROW.x) <= ARROW.w / 2 + 15 && Math.abs(p.y - ARROW.y) <= ARROW.h / 2 + 15) {
-          page = (page + 1) % this.arrow.pages;
+          page = this.arrow.visiblePages[(this.arrow.pagePos + 1) % this.arrow.visiblePages.length];
           ctx.sfx.whoosh();
           this.busy = true;
           // Rebuild after this touch is over: adding a touch handler while one is running would loop.

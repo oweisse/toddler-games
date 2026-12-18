@@ -8,7 +8,10 @@ const REST_TIME = 1500;   // ms
 
 export function createPointers(target, { debug = false, debugLayer = null } = {}) {
   const active = new Map();
-  const handlers = { down: new Set(), move: new Set(), up: new Set(), uidown: new Set(), uimove: new Set(), uiup: new Set() };
+  const handlers = {
+    down: new Set(), move: new Set(), up: new Set(), cancel: new Set(),
+    uidown: new Set(), uimove: new Set(), uiup: new Set(), uicancel: new Set(),
+  };
   // Pointers claimed by app controls (the home button) go to the ui* handlers
   // and are hidden from games.
   const emit = (type, p) => handlers[(p.ui ? 'ui' : '') + type].forEach((fn) => fn(p));
@@ -35,6 +38,12 @@ export function createPointers(target, { debug = false, debugLayer = null } = {}
     active.delete(id);
     emit('up', p);
   }
+  function cancel(id) {
+    const p = active.get(id);
+    if (!p) return;
+    active.delete(id);
+    emit('cancel', p);
+  }
 
   target.addEventListener('pointerdown', (e) => {
     if (e.target.closest?.('.parent, .lv')) return;   // the grown-ups' screen and the options sheet use normal buttons
@@ -48,9 +57,8 @@ export function createPointers(target, { debug = false, debugLayer = null } = {}
     const { x, y } = toStage(e.clientX, e.clientY);
     move(e.pointerId, x, y);
   });
-  const end = (e) => up(e.pointerId);
-  target.addEventListener('pointerup', end);
-  target.addEventListener('pointercancel', end);
+  target.addEventListener('pointerup', (e) => up(e.pointerId));
+  target.addEventListener('pointercancel', (e) => cancel(e.pointerId));
 
   // Debug only: shift-click pins a fake finger (a resting palm) on the stage.
   function toggleFake(x, y) {
@@ -75,7 +83,12 @@ export function createPointers(target, { debug = false, debugLayer = null } = {}
     on: (type, fn) => { handlers[type].add(fn); return () => handlers[type].delete(fn); },
     /** Call once per frame. */
     update(now = performance.now()) {
-      for (const p of active.values()) if (!p.resting && now - p.downAt > REST_TIME) p.resting = true;
+      for (const p of active.values()) {
+        if (!p.resting && now - p.downAt > REST_TIME) {
+          p.resting = true;
+          if (!p.ui) emit('cancel', p);
+        }
+      }
     },
     /** Pointers that games should react to. */
     live: () => [...active.values()].filter((p) => !p.resting && !p.ui),

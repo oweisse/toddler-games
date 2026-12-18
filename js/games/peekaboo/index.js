@@ -37,12 +37,15 @@ export default {
     this.spots = new Map();
     this.hiders = new Map();
     this.game = null;
+    this.alive = true;
     await ctx.art.preload([...new Set(SCENES.flatMap((s) => s.hiders))]);
+    if (!this.alive) return;
     this.offDown = ctx.pointers.on('down', (p) => { if (this.game) this.handle(this.game.tap(p.x, p.y)); });
     this.startRound();
   },
 
   unmount() {
+    this.alive = false;
     this.offDown?.();
     this.timers.forEach(clearTimeout);
     this.timers = [];

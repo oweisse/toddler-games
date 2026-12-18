@@ -47,7 +47,9 @@ export default {
     this.sceneIdx = ctx.rng.int(0, SCENES.length - 1);
     this.els = new Map();
     this.timers = [];
+    this.alive = true;
     await ctx.art.preload([...this.passengers, 'parachute']);
+    if (!this.alive) return;
     ctx.voice.preload(this.passengers.map((id) => `name.${id}`));
 
     this.offDown = ctx.pointers.on('down', (p) => {
@@ -60,6 +62,7 @@ export default {
   },
 
   unmount() {
+    this.alive = false;
     this.offDown?.(); this.offMove?.();
     this.timers.forEach(clearTimeout);
     this.root.replaceChildren();

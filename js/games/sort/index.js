@@ -110,7 +110,7 @@ export default makePickPlaceGame({
   },
   makeRound,
   preload(ctx) {
-    ctx.voice.preload([...PRAISE, 'sort.colors', 'sort.sizes', 'sort.kinds', ...COLOR_IDS.map((c) => `color.${c}`), 'size.big', 'size.small']);
+    ctx.voice.preload([...PRAISE, 'sort.colors', 'sort.sizes', 'sort.kinds', 'sort.homes', ...COLOR_IDS.map((c) => `color.${c}`), 'size.big', 'size.small']);
     return ctx.art.preload([...ANIMALS, ...VEHICLES, ...SEA]);
   },
   scene: (round) => `<div class="so-bg so-${round.kind}"></div><div class="so-floor"></div><div class="so-mat"></div>`,

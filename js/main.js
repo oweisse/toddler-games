@@ -128,6 +128,11 @@ ctx.pointers.on('uiup', (p) => {
   gearHold = null; setGearRing(0);
   gearEl.classList.remove('wobble'); void gearEl.offsetWidth; gearEl.classList.add('wobble');
 });
+ctx.pointers.on('uicancel', (p) => {
+  if (gearHold && gearHold.id === p.id) { gearHold = null; setGearRing(0); }
+  if (optDown === p.id) optDown = null;
+  if (homeHold && homeHold.id === p.id) { homeHold = null; setRing(0); }
+});
 function updateGear(now) {
   if (!gearHold) return;
   const k = (now - gearHold.at) / GEAR.holdMs;
@@ -303,7 +308,7 @@ function frame(now) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  paused = document.hidden || parentOpen;
+  paused = document.hidden || parentOpen || optOpen;
   if (document.hidden) audio.suspend(); else { last = performance.now(); audio.resume(); }
 });
 
