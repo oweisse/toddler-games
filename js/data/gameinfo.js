@@ -18,8 +18,8 @@ export const GAME_INFO = {
   },
   feed: {
     ages: '2+',
-    en: { title: 'Feed Momo', skills: ['Dragging and letting go', 'Food names', 'Following a request: "Momo wants an apple"', 'Counting to three'] },
-    he: { title: 'מאכילים את מומו', skills: ['גרירה ושחרור', 'שמות של מאכלים', 'מילוי בקשה: "מומו רוצה תפוח"', 'ספירה עד שלוש'] },
+    en: { title: 'Feed Momo', skills: ['Dragging and letting go', 'Food names', 'Following a request: "Momo wants an apple"', 'Counting up to five (configurable to 10)'] },
+    he: { title: 'מאכילים את מומו', skills: ['גרירה ושחרור', 'שמות של מאכלים', 'מילוי בקשה: "מומו רוצה תפוח"', 'ספירה עד חמש (ניתן לשנות עד 10)'] },
   },
   paint: {
     ages: '2+',

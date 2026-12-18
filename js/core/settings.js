@@ -1,7 +1,7 @@
 // Parent settings, saved on the device.
 const KEY = 'tgh.settings.v1';
 const OLD_SPEEDS = { slowest: 0.75, slow: 0.85, normal: 1, fast: 1.15, fastest: 1.25 };
-const DEFAULTS = { lang: 'en', speed: { en: 1, he: 1 }, volume: 'normal', voice: true, music: false, limitMin: 0, hidden: [], difficulty: {}, gameOpts: {}, holdHints: 0 };
+const DEFAULTS = { lang: 'en', speed: { en: 1, he: 1 }, volume: 'normal', voice: true, hidden: [], difficulty: {}, gameOpts: {}, holdHints: 0 };
 
 export function loadSettings() {
   let saved = {};

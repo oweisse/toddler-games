@@ -2,7 +2,7 @@
 // Optional sayEn / sayHe: a spelling used only by the speech engine when the
 // normal spelling is pronounced wrongly (for Hebrew, add vowel marks here).
 // Optional ipaHe: the exact Hebrew sounds, for when even vowel marks are not enough.
-// Run `tools/.venv-he/bin/python tools/narrate_he.py --show` to see the sounds of every line.
+// Run `tools/.venv-qwen/bin/python tools/narrate_he.py --show` to see the sounds of every line.
 export const LINES = {
   'name.cow': { en: 'Cow!', he: 'פרה!' },
   'name.pig': { en: 'Pig!', he: 'חזיר!' },
