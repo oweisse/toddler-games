@@ -23,8 +23,9 @@ import where from './games/where/index.js';
 import sort from './games/sort/index.js';
 import babies from './games/babies/index.js';
 import dress from './games/dress/index.js';
+import numbers from './games/numbers/index.js';
 
-const GAME_LIST = [pop, sounds, peekaboo, feed, paint, band, wheels, puzzles, where, sort, babies, dress];                       // menu order; fixed so the child learns it
+const GAME_LIST = [pop, sounds, peekaboo, feed, paint, band, wheels, puzzles, where, sort, babies, dress, numbers];              // menu order; fixed so the child learns it
 const GAMES = { hub: createHub(GAME_LIST), ...Object.fromEntries(GAME_LIST.map((g) => [g.id, g])) };
 const q = new URLSearchParams(location.search);
 const num = (k) => (q.has(k) ? Number(q.get(k)) : undefined);

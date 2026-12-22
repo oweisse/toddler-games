@@ -1,0 +1,59 @@
+/* Count 1–9. Every selector starts with .numbers and class names use nm- / is-. */
+.numbers { position: absolute; inset: 0; overflow: hidden; }
+.numbers .nm-bg { position: absolute; inset: 0; background:
+  radial-gradient(circle at 12% 16%, rgba(255,255,255,.7) 0 68px, transparent 70px),
+  radial-gradient(circle at 88% 82%, rgba(255,255,255,.55) 0 92px, transparent 94px),
+  linear-gradient(160deg, #dff5ff, #fff3d4 58%, #ffe1ec); }
+
+.numbers .nm-board { position: absolute; inset: 0; }
+.numbers .nm-board.nm-in .nm-tile { animation: nmIn .4s cubic-bezier(.3, 1.45, .5, 1) backwards; }
+.numbers .nm-board.nm-out { opacity: 0; transition: opacity .3s; pointer-events: none; }
+@keyframes nmIn { from { transform: scale(.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.numbers .nm-tile { position: absolute; }
+.numbers .nm-face {
+  position: absolute; inset: 0; border-radius: 36px; border: 6px solid var(--ink);
+  background: #fffaf0; box-shadow: 0 10px 0 rgba(59, 42, 32, .22);
+  display: flex; align-items: center; justify-content: space-evenly; padding: 10px 14px; gap: 6px;
+  transition: background .28s ease-out, box-shadow .28s ease-out;
+}
+.numbers .nm-num {
+  font: 900 108px/1 'Arial Rounded MT Bold', -apple-system, system-ui, sans-serif;
+  color: var(--nm-c);
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  min-width: 72px; text-align: center;
+  transition: color .28s ease-out, transform .28s ease-out;
+}
+.numbers .nm-dots { width: 112px; height: 112px; flex: none; overflow: visible; }
+.numbers .nm-dot { transition: fill .28s ease-out; }
+
+/* Painted state when pressed correctly */
+.numbers .nm-tile.is-done .nm-face {
+  background: var(--nm-c);
+  box-shadow: 0 10px 0 rgba(59, 42, 32, .26), inset 0 0 0 6px rgba(255, 255, 255, .35);
+}
+.numbers .nm-tile.is-done .nm-num { color: #fff; }
+.numbers .nm-tile.is-done .nm-dot { fill: #fff; }
+
+/* Animations */
+.numbers .nm-tile.is-pop .nm-face { animation: nmPop .55s cubic-bezier(.3, 1.5, .5, 1); }
+.numbers .nm-tile.is-pop .nm-dot { animation: nmDotPop .45s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes nmPop { 0% { transform: scale(1); } 35% { transform: scale(1.16, .92); } 70% { transform: scale(.96, 1.08); } 100% { transform: scale(1); } }
+@keyframes nmDotPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.38); } }
+
+.numbers .nm-tile.is-wrong .nm-face { animation: nmNo .5s ease-in-out; }
+@keyframes nmNo { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } 80% { transform: rotate(-5deg); } }
+
+.numbers .nm-tile.is-hint .nm-face { animation: nmHint .6s ease-in-out 3; box-shadow: 0 10px 0 rgba(59, 42, 32, .22), 0 0 0 10px rgba(255, 210, 63, .85); }
+@keyframes nmHint { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+.numbers .nm-tile.is-dance .nm-face { animation: nmDance .65s ease-in-out; }
+@keyframes nmDance { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-28px) rotate(-5deg) scale(1.08); } }
+
+/* Top-center speaker replay button */
+.numbers .nm-speaker { position: absolute; z-index: 10; filter: drop-shadow(0 6px 0 rgba(59, 42, 32, .22)); }
+.numbers .nm-speaker svg { width: 100%; height: 100%; display: block; }
+.numbers .nm-speaker.is-pulse { animation: nmHint .45s ease-out; }
+
+.debug-on .numbers .nm-tile::after { content: ''; position: absolute; inset: -8px; border: 2px dashed rgba(255, 0, 0, .65); }

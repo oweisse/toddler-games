@@ -324,4 +324,16 @@ export const LINES = {
   'name.shorts': { en: 'Shorts!', he: 'מכנסיים קצרים!', ipaHe: 'miχnasˈajim ktsaʁˈim!' },
   'name.shoes': { en: 'Shoes!', he: 'נעליים!', ipaHe: 'naʔalˈajim!' },
   'name.boots': { en: 'Boots!', he: 'מגפיים!', ipaHe: 'maɡafˈajim!' },
+
+  // Count 1–9
+  'hub.numbers': { en: 'Count to nine!', he: 'סופרים עד תשע!', ipaHe: 'sofʁˈim ʔad tˈeʃa!' },
+  'press.1': { en: 'Press one!', he: 'לחצי על אחת!', ipaHe: 'liχtsˈi ʔal ʔaχˈat!' },
+  'press.2': { en: 'Press two!', he: 'לחצי על שתיים!', ipaHe: 'liχtsˈi ʔal ʃtˈajim!' },
+  'press.3': { en: 'Press three!', he: 'לחצי על שלוש!', ipaHe: 'liχtsˈi ʔal ʃalˈoʃ!' },
+  'press.4': { en: 'Press four!', he: 'לחצי על ארבע!', ipaHe: 'liχtsˈi ʔal ʔaʁbˈa!' },
+  'press.5': { en: 'Press five!', he: 'לחצי על חמש!', ipaHe: 'liχtsˈi ʔal χamˈeʃ!' },
+  'press.6': { en: 'Press six!', he: 'לחצי על שש!', ipaHe: 'liχtsˈi ʔal ʃˈeʃ!' },
+  'press.7': { en: 'Press seven!', he: 'לחצי על שבע!', ipaHe: 'liχtsˈi ʔal ʃˈeva!' },
+  'press.8': { en: 'Press eight!', he: 'לחצי על שמונה!', ipaHe: 'liχtsˈi ʔal ʃmˈone!' },
+  'press.9': { en: 'Press nine!', he: 'לחצי על תשע!', ipaHe: 'liχtsˈi ʔal tˈeʃa!' },
 };

@@ -61,4 +61,9 @@ export const GAME_INFO = {
     en: { title: 'Get Dressed', skills: ['Clothing words', 'Body parts: where each piece goes', 'Weather and what to wear (harder level)'] },
     he: { title: 'מתלבשים', skills: ['שמות של בגדים', 'חלקי גוף: לאן כל בגד הולך', 'מזג אוויר ומה לובשים (ברמה הקשה)'] },
   },
+  numbers: {
+    ages: '2½+',
+    en: { title: 'Count 1–9', skills: ['Recognizing digits 1 to 9', 'Matching each digit to its number of dots', 'Counting in order from 1 to 9'] },
+    he: { title: 'סופרים 1–9', skills: ['זיהוי הספרות 1 עד 9', 'התאמת כל ספרה למספר העיגולים שלה', 'ספירה לפי הסדר מ-1 עד 9'] },
+  },
 };
